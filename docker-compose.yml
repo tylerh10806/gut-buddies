@@ -1,0 +1,7 @@
+services:
+  gut-buddies:
+    build: .
+    container_name: gut-buddies
+    ports:
+      - "8730:80"
+    restart: unless-stopped
