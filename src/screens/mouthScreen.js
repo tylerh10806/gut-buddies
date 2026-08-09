@@ -8,7 +8,7 @@ function tooth(x, y, flip) {
   return `<path d="M${x - 11} ${y} Q${x - 11} ${y2} ${x} ${y2} Q${x + 11} ${y2} ${x + 11} ${y} Z" fill="#fff" stroke="#e4e4f0" stroke-width="2"/>`;
 }
 
-function mouthSVG() {
+export function mouthSVG() {
   const topTeeth = [70, 100, 130, 160, 190].map((x) => tooth(x, 168, true)).join("");
   const bottomTeeth = [70, 100, 130, 160, 190].map((x) => tooth(x, 188, false)).join("");
   return `
