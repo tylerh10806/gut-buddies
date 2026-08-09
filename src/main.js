@@ -3,6 +3,7 @@ import { renderPickScreen } from "./screens/pickScreen.js";
 import { renderMouthScreen } from "./screens/mouthScreen.js";
 import { renderRevealScreen } from "./screens/revealScreen.js";
 import { renderCollectionScreen } from "./screens/collectionScreen.js";
+import { renderOnboarding } from "./screens/onboardingScreen.js";
 import { renderPickTray } from "./screens/pickTray.js";
 import {
   createRound,
@@ -14,6 +15,8 @@ import {
   resolveBuddy,
   loadCollection,
   addToCollection,
+  hasSeenOnboarding,
+  markOnboardingSeen,
   CONFIG,
 } from "./state/game.js";
 
@@ -41,11 +44,35 @@ function goTitle() {
   renderTitle(app, {
     onStart: startRound,
     onViewCollection: goCollection,
+    onHowToPlay: () => goOnboarding(goTitle),
     hasCollection: loadCollection().length > 0,
   });
 }
 
+// First-time players get the tutorial before their first round; afterwards
+// "Let's Play!" goes straight into the game.
 function startRound() {
+  if (!hasSeenOnboarding()) {
+    goOnboarding(beginRound);
+    return;
+  }
+  beginRound();
+}
+
+function goOnboarding(onDone) {
+  renderOnboarding(app, {
+    onFinish: () => {
+      markOnboardingSeen();
+      onDone();
+    },
+    onSkip: () => {
+      markOnboardingSeen();
+      onDone();
+    },
+  });
+}
+
+function beginRound() {
   round = createRound();
   pageIndex = 0;
   goPick();

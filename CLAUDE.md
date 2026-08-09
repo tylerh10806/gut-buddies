@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Gut Buddies is a browser-only kids' nutrition game with no build step, no bundler, and no package manager — plain ES modules loaded directly by the browser via `<script type="module">`. There are two entry pages:
+
+- `index.html` → `src/main.js` — the game itself.
+- `admin.html` → `src/admin.js` — a food-catalog editor (add/edit/delete foods, upload art, adjust nutrition values).
+
+## Running it
+
+Local dev server (serves the repo root on port 8731, with caching disabled so edits show up immediately):
+
+```
+python3 devserver.py
+```
+
+Docker (nginx serving the static files on host port 8730):
+
+```
+docker compose up
+```
+
+There is no build/lint/test tooling in this repo — no package.json, no test runner. Verify changes by loading the page in a browser.
+
+## Architecture
+
+**Rendering pattern**: no framework. Every `screens/*.js` module exports a `render*(container, props)` function that does `container.innerHTML = ...` and then attaches event listeners to the resulting DOM. `src/main.js` is the router/controller: it holds the mutable `round`/`pageIndex` state and calls the right `render*` function in response to user actions (`onPick`, `onNext`, `onChewDone`, etc). There's no virtual DOM or component tree — screens fully re-render on every state change.
+
+**Game flow** (driven from `src/main.js`): title → pick (repeated across `CONFIG.PAGES` pages, picking `PICKS_PER_PAGE` foods per page from a shuffled grid) → mouth (chew animation) → reveal (score → gut buddy) → collection. `renderRoundShell` wraps every round screen with a persistent "picks tray" sidebar.
+
+**Onboarding** (`src/screens/onboardingScreen.js`): a 4-step tutorial shown once before a first-time player's first round. `startRound` in `main.js` checks `hasSeenOnboarding()` and detours through it; the title screen's "How to Play" button replays it and returns to the title. Both finishing and skipping call `markOnboardingSeen()`, which sets `gutBuddies.onboarded` in `localStorage` (deliberately localStorage, not the sessionStorage the collection uses, so it survives across visits). Step 1 is an interactive gate — Next stays disabled until the player taps `demoTarget` foods (`min(PICKS_PER_PAGE, catalog size)`, capped so a trimmed admin catalog can't make the gate unsatisfiable). Demo foods come from the live catalog via `getFoods()`, and the steps reuse real game art (`renderFoodArt`, the exported `mouthSVG` from `mouthScreen.js`, `buddySVG`) rather than bespoke tutorial art.
+
+**Game rules/scoring** (`src/state/game.js`): a round is 3 pages, 2 picks per page (6 foods total), each page's food pool excludes foods already picked earlier in the round. Score = sum of picked foods' hidden `value` (1-10 each, so max 60). `resolveBuddy` maps the score to a tier via `buddyForScore` in `src/data/gutBuddies.js` (10 tiers, `minScore` ascending, highest matching tier wins). Collection of earned buddies persists in `sessionStorage` (`gutBuddies.collection`).
+
+**Food catalog** (`src/data/`): `foods.js` is the hardcoded default list (id, name, 1-10 `value` hidden from the player, tooltip `fact`, and `art`). `foodStore.js` is the actual read path the game uses — `getFoods()` reads from `localStorage` (`gutBuddies.foods`) if the admin page has ever saved edits, otherwise falls back to the `foods.js` defaults. Admin edits (`admin.html`/`src/admin.js`) go entirely through `foodStore.js` and only ever touch `localStorage`, never the source file — "Reset to Defaults" just clears that localStorage key.
+
+**Art system** (`src/art/foodShapes.js`): a food's `art` field is either `{ type: "shape", shape, color }`, rendered by looking up a named builder function that returns inline SVG paths tinted by `color`/`shade()`, or `{ type: "image", src }`, a data URL (the admin page resizes uploads client-side onto a canvas before storing them). `SHAPE_LIST` in this file is the set of built-in shape templates offered in the admin UI.
+
+**Audio** (`src/audio/sounds.js`): procedural sound effects via the Web Audio API (noise bursts + oscillators) — no audio files.
+
+**Buddy art** (`src/art/buddyShapes.js`): analogous SVG renderer for the 10 gut-buddy tiers defined in `src/data/gutBuddies.js`.

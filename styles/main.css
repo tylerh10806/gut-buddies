@@ -178,7 +178,87 @@ h1, h2, h3 { margin: 0 0 8px; }
   color: #555;
 }
 
-.actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
+.actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+
+.onboarding { text-align: center; }
+.onboard-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.onboard-head h2 { color: #c94f8f; }
+/* Upcoming-step dots were #ddd on a white card — effectively invisible. Scoped
+   to .onboarding so the in-game page dots keep their existing look. */
+.onboarding .page-dots span { background: #e6e6f0; box-shadow: inset 0 0 0 2px #b9b9cf; }
+.onboarding .page-dots span.active { background: var(--accent); box-shadow: none; }
+.onboarding .page-dots span.done { background: var(--good); box-shadow: none; }
+/* Keeps step height stable so the card doesn't jump between steps. */
+.onboard-body { min-height: 320px; display: flex; flex-direction: column; justify-content: center; }
+.onboard-lead { margin: 0 auto 16px; max-width: 46ch; font-size: 1.05rem; }
+.onboard-hint { font-weight: 700; color: #888; margin: 12px 0 0; min-height: 1.2em; }
+
+/* A 4-square demo grid, narrower than the real 5-across game grid. */
+.onboard-grid {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 400px;
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .onboard-grid { grid-template-columns: repeat(4, 1fr); max-width: 300px; }
+}
+
+/* Inline stand-in for the hover tooltip — works on touch, where hover doesn't. */
+.onboard-fact {
+  margin: 16px auto 0;
+  max-width: 380px;
+  min-height: 64px;
+  background: #2c2c3a;
+  color: white;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The flex container needs exactly one child; loose text nodes next to the
+   <strong> would each become separate flex items and sit side by side. */
+.onboard-fact-text { display: block; text-align: left; width: 100%; }
+.onboard-fact strong {
+  display: block;
+  color: var(--accent2);
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+
+.onboard-mouth { width: 220px; margin: 0 auto; }
+.onboard-mouth .mouth-svg { width: 100%; height: 100%; }
+
+.onboard-buddies {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.onboard-buddy { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.onboard-buddy .buddy-label { font-size: 0.8rem; font-weight: 700; }
+
+.onboard-skip {
+  display: inline-block;
+  margin-top: 18px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: #999;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.onboard-skip:hover { color: #666; }
 
 .mouth-scene {
   text-align: center;

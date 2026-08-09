@@ -5,6 +5,9 @@ const PAGES = 3;
 const SQUARES_PER_PAGE = 20;
 const PICKS_PER_PAGE = 2;
 const COLLECTION_KEY = "gutBuddies.collection";
+// Onboarding lives in localStorage (not sessionStorage like the collection) so a
+// returning player doesn't sit through the tutorial every visit.
+const ONBOARDED_KEY = "gutBuddies.onboarded";
 
 function shuffle(arr) {
   const a = [...arr];
@@ -90,6 +93,22 @@ export function addToCollection(buddy) {
   collection.push({ id: buddy.id, tier: buddy.tier, earnedAt: Date.now() });
   sessionStorage.setItem(COLLECTION_KEY, JSON.stringify(collection));
   return collection;
+}
+
+export function hasSeenOnboarding() {
+  try {
+    return localStorage.getItem(ONBOARDED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markOnboardingSeen() {
+  try {
+    localStorage.setItem(ONBOARDED_KEY, "1");
+  } catch {
+    // private-mode / storage-disabled: tutorial just shows again next visit
+  }
 }
 
 export const CONFIG = { PAGES, SQUARES_PER_PAGE, PICKS_PER_PAGE };
