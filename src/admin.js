@@ -111,7 +111,9 @@ function updateArtPreview() {
   const preview = document.getElementById("art-preview");
   if (!preview) return;
   const art = currentFormArt();
-  preview.innerHTML = renderFoodArt({ name: "preview", art }, 90);
+  // Pass the id so a built-in food previews as its photo sticker while its
+  // default shape and color are kept, exactly as the game will show it.
+  preview.innerHTML = renderFoodArt({ id: editingId, name: "preview", art }, 90);
 }
 
 function bindFormEvents(food) {

@@ -1,6 +1,8 @@
 // Each food: id, name, value (1-10, hidden from player), fact, and art.
 // art is either { type: "shape", shape, color } (built-in cartoon template)
 // or { type: "image", src } (a data URL, e.g. uploaded via the admin page).
+// Every food here also has a photo sticker, assets/foods/<id>.webp, which
+// renderFoodArt shows in place of its default shape (see foodShapes.js).
 export const FOODS = [
   // Fruits (high value)
   { id: "apple", name: "Apple", value: 8, fact: "Apples have fiber that helps your tummy feel happy and full.", art: { type: "shape", shape: "roundFruit", color: "#e0523f" } },

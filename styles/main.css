@@ -102,7 +102,7 @@ h1, h2, h3 { margin: 0 0 8px; }
   justify-content: center;
 }
 .tray-slot.filled { border-style: solid; border-color: var(--good); background: #eafff0; }
-.tray-slot svg { width: 78%; height: 78%; }
+.tray-slot svg, .tray-slot .food-art { width: 78%; height: 78%; }
 
 @media (max-width: 640px) {
   .game-layout { flex-direction: column; }
@@ -154,7 +154,21 @@ h1, h2, h3 { margin: 0 0 8px; }
   background: #eafff0;
   box-shadow: 0 0 0 3px rgba(76,175,80,0.3);
 }
-.food-square svg { width: 85%; height: 85%; }
+.food-square svg, .food-square .food-art { width: 85%; height: 85%; }
+
+/* Food art: photo stickers have their white die-cut border baked in;
+   parent uploads get a matching white frame. */
+.food-photo { display: block; object-fit: contain; }
+.food-upload { display: inline-flex; align-items: center; justify-content: center; }
+.food-upload img {
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(44, 44, 58, 0.25);
+}
 
 .tooltip {
   position: fixed;
@@ -205,7 +219,7 @@ h1, h2, h3 { margin: 0 0 8px; }
   display: flex;
   gap: 4px;
 }
-.picked-foods-in-mouth svg { width: 28px; height: 28px; }
+.picked-foods-in-mouth svg, .picked-foods-in-mouth .food-art { width: 28px; height: 28px; }
 .mouth-scene.chewing .picked-foods-in-mouth { animation: settle 0.6s ease forwards; }
 @keyframes settle {
   from { top: 150px; opacity: 1; }
