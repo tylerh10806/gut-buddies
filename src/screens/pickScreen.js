@@ -25,7 +25,7 @@ export function renderPickScreen(container, { round, pageIndex, onPick, onNext }
       <div class="food-grid" id="food-grid"></div>
       <div class="actions">
         <button class="btn" id="next-btn" ${complete ? "" : "disabled"}>
-          ${pageIndex < CONFIG.PAGES - 1 ? "Next Page" : "Feed the Mouth!"}
+          ${pageIndex < CONFIG.PAGES - 1 ? "Next Page" : "Time to Eat!"}
         </button>
       </div>
     </div>

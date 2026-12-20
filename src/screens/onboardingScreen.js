@@ -1,6 +1,6 @@
 import { renderFoodArt } from "../art/foodShapes.js";
 import { buddyImg } from "../art/buddyArt.js";
-import { mouthSVG } from "./mouthScreen.js";
+import { eaterStill } from "./mouthScreen.js";
 import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { getFoods } from "../data/foodStore.js";
 import { CONFIG } from "../state/game.js";
@@ -36,7 +36,7 @@ export function renderOnboarding(container, { onFinish, onSkip }) {
     return [
       "1. Pick your food",
       "2. Every food has a secret",
-      "3. Feed the hungry mouth",
+      "3. Yum, into the tummy!",
       "4. Meet your Gut Buddy",
     ][step];
   }
@@ -80,9 +80,9 @@ export function renderOnboarding(container, { onFinish, onSkip }) {
       return `
         <p class="onboard-lead">
           After ${CONFIG.PAGES} pages you'll have ${CONFIG.PAGES * CONFIG.PICKS_PER_PAGE} foods.
-          Then it's time to CHOMP!
+          Then it's time to eat!
         </p>
-        <div class="onboard-mouth">${mouthSVG()}</div>
+        <div class="onboard-eater">${eaterStill("K3")}</div>
       `;
     }
     return `

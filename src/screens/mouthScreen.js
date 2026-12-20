@@ -1,69 +1,205 @@
 import { renderFoodArt } from "../art/foodShapes.js";
 import { allPicks } from "../state/game.js";
-import { playChewSequence } from "../audio/sounds.js";
+import { playChomp, playGulp, playSparkle, resumeAudio } from "../audio/sounds.js";
+import {
+  KID_SPRITE,
+  BOX,
+  GLOW,
+  NECK,
+  SPARKLES,
+  TRAIL,
+  buildTimeline,
+  cellIndex,
+  outlineOf,
+  rowSpot,
+} from "../art/kidEater.js";
 
-function tooth(x, y, flip) {
-  const h = 16;
-  const y2 = flip ? y - h : y + h;
-  return `<path d="M${x - 11} ${y} Q${x - 11} ${y2} ${x} ${y2} Q${x + 11} ${y2} ${x + 11} ${y} Z" fill="#fff" stroke="#e4e4f0" stroke-width="2"/>`;
-}
+// The eating screen: the picked foods wait in a row above the kid; on
+// "YUM YUM!" he eats them one by one (see src/art/kidEater.js for the art and
+// the timeline), then a sparkle trail runs to his glowing tummy and the round
+// moves on to the reveal.
 
-export function mouthSVG() {
-  const topTeeth = [70, 100, 130, 160, 190].map((x) => tooth(x, 168, true)).join("");
-  const bottomTeeth = [70, 100, 130, 160, 190].map((x) => tooth(x, 188, false)).join("");
-  return `
-  <svg class="mouth-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="130" cy="140" r="118" fill="#a48ce0" stroke="#6f4fc4" stroke-width="5"/>
-    <circle cx="55" cy="168" r="20" fill="#ff9fc2" opacity="0.55"/>
-    <circle cx="205" cy="168" r="20" fill="#ff9fc2" opacity="0.55"/>
+const FPS = 60;
+const ART = 96; // foods are rendered at this size and scaled in place
+const STAGE = { w: 300, h: 365, boxX: 50, boxY: 115 };
 
-    <g class="eye">
-      <ellipse cx="82" cy="82" rx="24" ry="28" fill="#fff" stroke="#6f4fc4" stroke-width="3"/>
-      <circle cx="88" cy="88" r="11" fill="#2c2c3a"/>
-      <circle cx="93" cy="82" r="4" fill="#fff"/>
-    </g>
-    <g class="eye">
-      <ellipse cx="178" cy="82" rx="24" ry="28" fill="#fff" stroke="#6f4fc4" stroke-width="3"/>
-      <circle cx="184" cy="88" r="11" fill="#2c2c3a"/>
-      <circle cx="189" cy="82" r="4" fill="#fff"/>
-    </g>
+const cellPos = (name) => `${-cellIndex(name) * BOX.w}px 0`;
 
-    <ellipse cx="130" cy="185" rx="88" ry="58" fill="#5b3f96"/>
-
-    <g class="jaw-top">
-      <path d="M46 172 Q130 128 214 172 Q130 190 46 172Z" fill="#ffc0dd" stroke="#e588b8" stroke-width="3"/>
-      ${topTeeth}
-    </g>
-    <g class="jaw-bottom">
-      <ellipse cx="130" cy="205" rx="42" ry="18" fill="#ff6f91" stroke="#e14d72" stroke-width="2"/>
-      <path d="M46 198 Q130 245 214 198 Q130 222 46 198Z" fill="#ffc0dd" stroke="#e588b8" stroke-width="3"/>
-      ${bottomTeeth}
-    </g>
-  </svg>`;
+// The kid on his own, for the onboarding preview. frame: a sprite cell name.
+export function eaterStill(frame = "K2") {
+  return `<div class="eater-still" role="img" aria-label="A smiling kid ready to eat"><div class="eater-body" style="background-position:${cellPos(frame)}"></div></div>`;
 }
 
 export function renderMouthScreen(container, { round, onChewDone }) {
   const picks = allPicks(round);
+  const foods = picks.map((f) => {
+    const html = renderFoodArt(f, ART);
+    return { html, b: outlineOf(f, html.includes("food-photo")) };
+  });
   container.innerHTML = `
     <div class="card mouth-scene" id="mouth-scene">
       <h2>Time to eat!</h2>
-      <p>Here's what your gut buddy is about to try...</p>
-      <div class="mouth-wrap">
-        ${mouthSVG()}
-        <div class="picked-foods-in-mouth">
-          ${picks.map((f) => renderFoodArt(f, 30)).join("")}
+      <p>Gut buddies live in your tummy. Let's eat!</p>
+      <div class="eater-stage" id="eater-stage" style="width:${STAGE.w}px;height:${STAGE.h}px">
+        <div class="eater-box idle" style="left:${STAGE.boxX}px;top:${STAGE.boxY}px">
+          <div class="eater-body cur" role="img" aria-label="A smiling kid ready to eat"></div>
+          <div class="eater-body prev" aria-hidden="true"></div>
+          <div class="eater-trail">${TRAIL.map((d) => `<i style="left:${d.x}px;top:${d.y}px"></i>`).join("")}</div>
+          <div class="eater-glow"></div>
+          <div class="eater-sparkles">${SPARKLES.map(([x, y]) => `<span style="left:${x}px;top:${y}px">✦</span>`).join("")}</div>
+          <div class="eater-fly">${foods.map((f) => `<div class="eater-food">${f.html}</div>`).join("")}</div>
+          <div class="eater-hands"></div>
+          <div class="eater-mouthclip"></div>
         </div>
       </div>
       <div class="actions">
-        <button class="btn" id="chew-btn">CHOMP CHOMP!</button>
+        <button class="btn" id="chew-btn" disabled>YUM YUM!</button>
       </div>
     </div>
   `;
 
-  container.querySelector("#chew-btn").addEventListener("click", (e) => {
-    e.target.disabled = true;
-    const scene = container.querySelector("#mouth-scene");
-    scene.classList.add("chewing");
-    playChewSequence(6, onChewDone);
+  const stage = container.querySelector("#eater-stage");
+  const box = stage.querySelector(".eater-box");
+  const body = box.querySelector(".eater-body.cur");
+  const prev = box.querySelector(".eater-body.prev");
+  const fly = box.querySelector(".eater-fly");
+  const clip = box.querySelector(".eater-mouthclip");
+  const hands = box.querySelector(".eater-hands");
+  const glow = box.querySelector(".eater-glow");
+  const sparkles = [...box.querySelectorAll(".eater-sparkles span")];
+  const dots = [...box.querySelectorAll(".eater-trail i")];
+  const els = [...box.querySelectorAll(".eater-food")];
+  const btn = container.querySelector("#chew-btn");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The crossfade layer only shows below the neck, so arms ease while the
+  // face swaps clean (blending the face would show two sets of eyes).
+  const neckFade = `linear-gradient(to bottom, transparent ${NECK.y - 6}px, #000 ${NECK.y + 6}px)`;
+  prev.style.maskImage = neckFade;
+  prev.style.webkitMaskImage = neckFade;
+
+  // Place food element j: outline centre at (x, y) box px, s = px per art unit.
+  function place(j, x, y, s, { sx = 1, sy = 1, bright = 1 } = {}) {
+    const el = els[j];
+    const b = foods[j].b;
+    const u = ART / 256;
+    const ox = (b.x + b.w / 2) * u;
+    const oy = (b.y + b.h / 2) * u;
+    const k = s / u;
+    el.style.transformOrigin = `${ox}px ${oy}px`;
+    el.style.transform = `translate(${x - ox}px, ${y - oy}px) scale(${k * sx}, ${k * sy})`;
+    el.style.filter = `${bright !== 1 ? `brightness(${bright}) ` : ""}drop-shadow(0 ${1 / k}px ${1 / k}px rgba(0,0,0,0.18))`;
+  }
+
+  function draw(st) {
+    body.style.backgroundPosition = cellPos(st.frame);
+    body.style.transform = st.stretch ? `scaleY(${st.stretch})` : "";
+    if (st.fadeFrom) {
+      prev.style.backgroundPosition = cellPos(st.fadeFrom);
+      prev.style.opacity = 1 - st.fade;
+      prev.style.display = "block";
+    } else prev.style.display = "none";
+
+    els.forEach((el, j) => {
+      if (j === st.food) {
+        const parent = st.mask ? clip : fly;
+        if (el.parentNode !== parent) parent.appendChild(el);
+        el.style.visibility = "visible";
+        const sq = st.squash && st.squash !== 1;
+        place(j, st.x, st.y, st.s, { sx: sq ? 1.04 : 1, sy: st.squash || 1, bright: st.bright || 1 });
+      } else if (j > st.eaten) {
+        if (el.parentNode !== fly) fly.appendChild(el);
+        el.style.visibility = "visible";
+        const r = rowSpot(j, els.length, foods[j].b);
+        place(j, r.x, r.y, r.s);
+      } else el.style.visibility = "hidden";
+    });
+    hands.style.display = st.h2 ? "block" : "none";
+
+    const t = st.trail || 0;
+    dots.forEach((d, i) => (d.style.opacity = t > 0 && TRAIL[i].u <= t ? 1 : 0));
+    const g = st.glow || 0;
+    glow.style.opacity = g;
+    if (g > 0) {
+      const r = GLOW.r * (0.6 + 0.4 * g);
+      glow.style.background = `radial-gradient(circle ${r}px at ${GLOW.x}px ${GLOW.y}px, rgba(${GLOW.color}, ${GLOW.alpha}), rgba(${GLOW.color}, 0))`;
+    }
+    sparkles.forEach((sp, i) => {
+      sp.style.opacity = g > i / 4 ? Math.min(1, (g - i / 4) * 2) : 0;
+      sp.style.fontSize = `${12 * (0.6 + 0.4 * g)}px`;
+    });
+  }
+
+  const SFX = { chomp: () => playChomp(), chew: () => playChomp(0.4), gulp: playGulp, sparkle: playSparkle };
+
+  // Waiting: hands cupped, gentle breathing (CSS), a blink now and then.
+  draw({ frame: "K2", eaten: -1 });
+  let started = false;
+  const blink = setInterval(() => {
+    if (started || !body.isConnected) return clearInterval(blink);
+    body.style.backgroundPosition = cellPos("B2");
+    setTimeout(() => !started && (body.style.backgroundPosition = cellPos("K2")), 140);
+  }, 3500);
+
+  // Enable the button once the sprite is decoded (no blank frames), with a
+  // fallback so a slow decode never blocks the round.
+  let ready = false;
+  const enable = () => {
+    if (ready) return;
+    ready = true;
+    btn.disabled = false;
+  };
+  const img = new Image();
+  img.src = KID_SPRITE;
+  (img.decode ? img.decode() : Promise.resolve()).then(enable, enable);
+  setTimeout(enable, 1500);
+
+  // Reduced motion: no flying; each food just leaves the row as he eats.
+  function reducedTimeline() {
+    const out = [];
+    const hold = (n, s) => {
+      for (let i = 0; i < n; i++) out.push({ ...s, sfx: i === 0 ? s.sfx : undefined });
+    };
+    foods.forEach((_, j) => {
+      hold(15, { frame: "K3", eaten: j, sfx: "chomp" });
+      hold(10, { frame: "K4", eaten: j });
+    });
+    hold(60, { frame: "K6", eaten: foods.length - 1, glow: 1, sfx: "sparkle" });
+    return out;
+  }
+
+  // Plays a list of states at FPS. Tapping the kid skips to the end.
+  function play(states) {
+    return new Promise((resolve) => {
+      let t0 = null;
+      let last = -1;
+      let skip = false;
+      stage.addEventListener("click", () => (skip = true), { once: true });
+      const tick = (now) => {
+        if (!stage.isConnected) return resolve(false);
+        if (t0 === null) t0 = now;
+        const i = skip ? states.length - 1 : Math.min(states.length - 1, Math.floor(((now - t0) / 1000) * FPS));
+        if (i !== last) {
+          if (!skip) for (let k = last + 1; k <= i; k++) if (states[k].sfx) SFX[states[k].sfx]();
+          draw(states[i]);
+          last = i;
+        }
+        if (i >= states.length - 1) return resolve(skip);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  btn.addEventListener("click", async () => {
+    if (started) return;
+    started = true;
+    btn.disabled = true;
+    resumeAudio();
+    clearInterval(blink);
+    box.classList.remove("idle");
+    const skipped = await play(reduced ? reducedTimeline() : buildTimeline(foods.map((f) => f.b), FPS));
+    // A timer, not an animation event: the hand-off must never hang.
+    setTimeout(() => stage.isConnected && onChewDone(), skipped ? 300 : 0);
   });
 }
