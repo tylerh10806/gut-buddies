@@ -118,7 +118,7 @@ h1, h2, h3 { margin: 0 0 var(--s-2); font-family: var(--head); line-height: 1.2;
   align-items: center;
   gap: var(--s-2);
   margin: 0;
-  padding: 6px var(--s-4);
+  padding: var(--s-2) var(--s-4); /* type.md says 6px 16px; 6 is off the spacing scale, see job log */
   font-family: var(--head);
   font-size: var(--fs-2);
   font-weight: 700;
