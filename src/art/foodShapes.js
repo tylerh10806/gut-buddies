@@ -1,3 +1,4 @@
+import { FOODS as DEFAULT_FOODS } from "../data/foods.js";
 // Returns inner SVG markup (no <svg> wrapper) for a 100x100 viewBox, given a shape name + color.
 const shade = (hex, amt) => {
   const n = parseInt(hex.slice(1), 16);
@@ -107,15 +108,40 @@ export function foodSVG(shape, color, size = 96) {
 
 export const SHAPE_LIST = Object.keys(builders);
 
-// Renders a food's art regardless of whether it's a built-in cartoon shape
-// or an uploaded image (food.art.type === "image").
+// Built-in foods have a photo sticker in assets/foods/<id>.webp (made in the
+// marketing studio's 2026-12-20-food-art-brainstorm job). It's used whenever
+// a food still has its default cartoon shape, so a parent's saved admin edits
+// to *other* fields don't hide the new art; choosing a different shape or
+// color, or uploading a picture, still wins.
+const DEFAULT_ART = new Map(DEFAULT_FOODS.map((f) => [f.id, f.art]));
+
+function photoFor(food) {
+  const def = DEFAULT_ART.get(food.id);
+  const art = food.art;
+  if (!def || !art || art.type !== "shape") return null;
+  if (art.shape !== def.shape || String(art.color).toLowerCase() !== def.color.toLowerCase()) return null;
+  return `assets/foods/${food.id}.webp`;
+}
+
+// Renders a food's art: its photo sticker, an uploaded image (framed in
+// white like a sticker so it sits well next to the photos), or a built-in
+// cartoon shape.
 export function renderFoodArt(food, size = 96) {
   const art = food.art;
+  const alt = escapeAttr(food.name);
+  const photo = photoFor(food);
+  if (photo) {
+    return `<img class="food-art food-photo" src="${photo}" width="${size}" height="${size}" alt="${alt}" draggable="false" />`;
+  }
   if (art && art.type === "image" && art.src) {
-    return `<img src="${art.src}" width="${size}" height="${size}" alt="${food.name}" style="object-fit: contain; border-radius: 10px;" />`;
+    return `<span class="food-art food-upload" style="width:${size}px;height:${size}px"><img src="${art.src}" alt="${alt}" draggable="false" /></span>`;
   }
   if (art && art.type === "shape") {
     return foodSVG(art.shape, art.color, size);
   }
   return foodSVG("blob", "#cccccc", size);
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
