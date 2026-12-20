@@ -110,10 +110,13 @@ function goMouth() {
 
 function goReveal() {
   const buddy = resolveBuddy(round);
-  addToCollection(buddy);
+  const isNew = !loadCollection().some((c) => c.id === buddy.id);
+  const collection = addToCollection(buddy);
   const panel = renderRoundShell(allPicks(round));
   renderRevealScreen(panel, {
     buddy,
+    collection,
+    isNew,
     onPlayAgain: startRound,
     onViewCollection: goCollection,
   });
