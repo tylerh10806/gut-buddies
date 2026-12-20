@@ -1,27 +1,17 @@
 import { GUT_BUDDIES } from "../data/gutBuddies.js";
-import { buddySVG } from "../art/buddyShapes.js";
+import { renderBuddyShelves } from "./buddyShelves.js";
 
 export function renderCollectionScreen(container, { collection, onBack, onPlay }) {
   const counts = {};
   collection.forEach((c) => (counts[c.id] = (counts[c.id] || 0) + 1));
-
-  const slots = GUT_BUDDIES.map((buddy) => {
-    const count = counts[buddy.id] || 0;
-    const filled = count > 0;
-    return `
-      <div class="collection-slot ${filled ? "filled" : ""}">
-        ${filled ? buddySVG(buddy, 70) : `<div style="font-size:2rem;opacity:0.3;">?</div>`}
-        <div class="buddy-label">${filled ? buddy.name : "???"}</div>
-        ${filled ? `<div class="count">x${count}</div>` : ""}
-      </div>
-    `;
-  }).join("");
+  const owned = Object.keys(counts).length;
+  const total = GUT_BUDDIES.length;
 
   container.innerHTML = `
-    <div class="card">
+    <div class="card shelf-wall collection-screen">
       <h2>My Gut Buddies</h2>
-      <p>You've collected ${Object.keys(counts).length} of ${GUT_BUDDIES.length} gut buddies!</p>
-      <div class="collection-grid">${slots}</div>
+      <p class="shelf-subtitle">${owned === total ? `All ${total} collected!` : `${owned} of ${total} collected`}</p>
+      ${renderBuddyShelves({ counts })}
       <div class="actions">
         <button class="btn" id="play-btn">Play Again</button>
         <button class="btn secondary" id="back-btn">Back to Title</button>

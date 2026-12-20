@@ -1,5 +1,5 @@
 import { renderFoodArt } from "../art/foodShapes.js";
-import { buddySVG } from "../art/buddyShapes.js";
+import { buddyImg } from "../art/buddyArt.js";
 import { mouthSVG } from "./mouthScreen.js";
 import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { getFoods } from "../data/foodStore.js";
@@ -97,7 +97,7 @@ export function renderOnboarding(container, { onFinish, onSkip }) {
           .map(
             (b) => `
               <div class="onboard-buddy">
-                ${buddySVG(b, 90)}
+                ${buddyImg(b, { size: 90 })}
                 <div class="buddy-label">${escapeHTML(b.name)}</div>
               </div>`
           )
