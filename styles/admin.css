@@ -75,8 +75,9 @@
 }
 .admin-row-actions { display: flex; gap: 6px; flex: 0 0 auto; }
 
-.btn.small { padding: 8px 16px; font-size: 0.85rem; box-shadow: 0 4px 0 #c94f8f; }
-.btn.small.danger { background: #e74c3c; box-shadow: 0 4px 0 #a5372a; }
+.admin-body .btn { height: auto; min-height: 44px; padding: var(--s-2) var(--s-4); font-size: var(--fs-1); text-decoration: none; } /* buttons.md: admin controls 44px */
+.btn.small { min-height: 44px; padding: 0 var(--s-4); font-size: 16px; }
+.btn.small.danger { background: var(--tomato); }
 
 .admin-form-card { padding: 24px; }
 .admin-field { margin-bottom: 18px; }

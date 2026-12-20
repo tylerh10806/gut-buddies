@@ -1,21 +1,65 @@
+/* Gut Buddies, direction B "Lunchbox sticker book" (Tyler, Dec 20, 2026).
+   Tokens: one block, copied from the UI studio's standards (content/gut-buddies/standards/:
+   type, spacing, color, motion, buttons). Screens use only these. */
+@font-face { font-family: "Fredoka"; font-weight: 300 700; font-display: swap; src: url("../assets/fonts/Fredoka.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-display: swap; src: url("../assets/fonts/Nunito.woff2") format("woff2"); }
+
 :root {
-  --bg1: #6ee7f5;
-  --bg2: #a7f28d;
-  --panel: #ffffff;
-  --ink: #2c2c3a;
-  --accent: #ff7ab8;
-  --accent2: #ffd166;
-  --good: #4caf50;
-  --radius: 20px;
-  font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+  /* color.md */
+  --cream: #FFF6E8; --dot: #F3E3C8; --ink: #3B2A1E; --muted: #7A5C44;
+  --tomato: #C8402B; --tomato-lip: #8E2A1B; --leaf: #3FA34D; --leaf-dark: #2E7D3A;
+  --sunny: #FFC83D; --sunny-lip: #C9931C; --sky: #8FD3F0;
+  --wood: #C98B54; --wood-light: #E0AE78; --wood-dark: #8E5A2E;
+  --brass: linear-gradient(#F5DC95, #E6C470); --brass-edge: #B0863E; --brass-ink: #4A3414;
+  --off: #E9DCC8; --off-ink: #6E5640; --off-lip: #D2C0A6; /* disabled, 5.1:1 */
+  --glow: 255, 184, 64; /* the kid's tummy glow and the reveal's spotlight */
+  --dim: rgba(59, 42, 30, .62);
+  --paper: radial-gradient(circle, var(--dot) 2.5px, transparent 3px) 0 0 / 44px 44px,
+           radial-gradient(circle, var(--dot) 2.5px, transparent 3px) 22px 22px / 44px 44px, var(--cream);
+  --cloth: repeating-linear-gradient(0deg, rgba(200, 64, 43, .13) 0 22px, transparent 22px 44px),
+           repeating-linear-gradient(90deg, rgba(200, 64, 43, .13) 0 22px, transparent 22px 44px), var(--cream);
+  --wood-grain: repeating-linear-gradient(90deg, rgba(142, 90, 46, .18) 0 3px, transparent 3px 19px),
+                linear-gradient(var(--wood-light), var(--wood));
+
+  /* type.md */
+  --head: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --text: "Nunito", system-ui, sans-serif;
+  --fs-1: 18px; --fs-2: 22px; --fs-3: 28px; --fs-4: 40px; --fs-5: 56px;
+
+  /* spacing.md */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --r-box: 22px; --r-sec: 14px; --r-plate: 10px; --r-pill: 999px;
+  --btn-h: 76px; --lip: 6px; --icon: 28px;
+  --slot-size: 32px; --sticker: 40px; --fact-h: 64px; --eat-scale: 1.2;
+
+  /* motion.md (springs from tools/spring.py, each at its own duration) */
+  --dur-instant: 100ms; --dur-quick: 160ms; --dur-move: 260ms; --dur-page: 400ms;
+  --dur-reward: 1200ms; --dur-idle: 3200ms; --idle-max: 5000ms;
+  --ease-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-in: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-inout: cubic-bezier(0.2, 0, 0, 1);
+  /* tools/spring.py 500 26: 10.6% overshoot, about 478ms */
+  --spring-pop: linear(0, 0.126, 0.389, 0.664, 0.883, 1.023, 1.091, 1.106, 1.089, 1.061, 1.032,
+    1.01, 0.996, 0.99, 0.989, 0.991, 0.994, 0.997, 0.999, 1); --spring-pop-dur: 478ms;
+  /* tools/spring.py 420 20: 16.7% overshoot, about 621ms */
+  --spring-wobble: linear(0, 0.176, 0.53, 0.863, 1.08, 1.167, 1.159, 1.105, 1.043, 0.997, 0.974,
+    0.971, 0.978, 0.989, 0.998, 1.003, 1.005, 1.004, 1.003, 1); --spring-wobble-dur: 621ms;
+
+  /* Old names, still read by screens not yet rebuilt; each goes when its screen is redone. */
+  --panel: #ffffff; --accent: var(--tomato); --accent2: var(--sunny); --good: var(--leaf-dark); --radius: var(--r-box);
+
+  font-family: var(--text);
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --spring-pop: var(--ease-out); --spring-wobble: var(--ease-out); }
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  min-height: 100dvh;
+  background: var(--paper);
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -28,7 +72,7 @@ body {
   max-width: 960px;
 }
 
-h1, h2, h3 { margin: 0 0 8px; }
+h1, h2, h3 { margin: 0 0 var(--s-2); font-family: var(--head); line-height: 1.2; }
 
 .card {
   background: var(--panel);
@@ -37,23 +81,55 @@ h1, h2, h3 { margin: 0 0 8px; }
   box-shadow: 0 10px 0 rgba(0,0,0,0.1), 0 10px 30px rgba(0,0,0,0.15);
 }
 
+/* buttons.md: real <button>s, an icon before the word, 76px, a 6px lip */
 .btn {
-  font-family: inherit;
-  font-size: 1.15rem;
+  font-family: var(--head);
+  font-size: var(--fs-2);
   font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  height: var(--btn-h);
+  padding: 0 var(--s-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
   border: none;
-  border-radius: 999px;
-  padding: 14px 32px;
+  border-radius: var(--r-pill);
   cursor: pointer;
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 6px 0 #c94f8f;
-  transition: transform 0.1s ease;
+  background: var(--tomato);
+  color: #fff;
+  box-shadow: 0 var(--lip) 0 var(--tomato-lip);
 }
-.btn:hover:not(:disabled) { transform: translateY(-2px); }
-.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #c94f8f; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: 0 6px 0 #999; }
-.btn.secondary { background: var(--accent2); box-shadow: 0 6px 0 #c99b2e; color: #4a3a00; }
+.btn svg { width: var(--icon); height: var(--icon); flex: none; }
+.btn.secondary { background: var(--brass); color: var(--brass-ink); box-shadow: 0 var(--lip) 0 var(--brass-edge); }
+.btn:disabled { cursor: not-allowed; background: var(--off); color: var(--off-ink); box-shadow: 0 var(--lip) 0 var(--off-lip); }
+.btn[hidden] { display: none; }
+.btn:active:not(:disabled) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--tomato-lip); }
+.btn.secondary:active:not(:disabled) { box-shadow: 0 0 0 var(--brass-edge); }
+.btn:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-instant) var(--ease-out); }
+}
+
+/* type.md rule 5: the brass plate, the one label style (headings, name plates, shelf plates) */
+.plate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 6px var(--s-4);
+  font-family: var(--head);
+  font-size: var(--fs-2);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--brass-ink);
+  background: var(--brass);
+  border: 2px solid var(--brass-edge);
+  border-radius: var(--r-plate);
+  box-shadow: 0 2px 0 rgba(60, 35, 10, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+@media (min-width: 900px) and (min-height: 600px) { .plate.heading { font-size: var(--fs-4); } }
 
 .title-screen { text-align: center; padding: 40px 24px; }
 
