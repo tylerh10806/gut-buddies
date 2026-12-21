@@ -437,6 +437,8 @@ p { margin: 0; }
 @media (max-width: 370px) {
   :root { --eat-scale: 1.1; --buddy: 180px; --sticker: 32px; --slot-size: 28px; --fact-lines: 4; }
   .game-layout, .pick-card { gap: var(--s-2); }
+  .title-buddies .buddy-img { width: 84px; height: 84px; margin-bottom: calc(var(--foot-gap) * -84px); }
+  .title-buddies .buddy-img.big { width: 112px; height: 112px; margin-bottom: calc(var(--foot-gap) * -112px); }
   .onboarding .actions { flex-wrap: wrap-reverse; } /* Let's play! above Back when they don't fit side by side */
 }
 /* Landscape phone: the lunchbox and plate left, the cloth in the middle, fact and Next right;
