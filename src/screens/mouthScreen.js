@@ -1,6 +1,6 @@
 import { renderFoodArt } from "../art/foodShapes.js";
 import { allPicks } from "../state/game.js";
-import { label, ms } from "../ui/kit.js";
+import { label, ms, markStep } from "../ui/kit.js";
 import { playChomp, playGulp, playSparkle, resumeAudio } from "../audio/sounds.js";
 import {
   KID_SPRITE,
@@ -215,6 +215,8 @@ export function renderMouthScreen(container, { round, onChewDone }) {
     resumeAudio();
     stopIdle();
     // The button becomes Skip, in the same place (buttons.md rule 5), and keeps the focus.
+    // A second tap of the same burst does nothing (ui/kit.js guardTaps).
+    markStep();
     btn.hidden = true;
     skipBtn.hidden = false;
     skipBtn.focus({ preventScroll: true });

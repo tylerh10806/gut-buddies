@@ -7,7 +7,7 @@ import { renderOnboarding } from "./screens/onboardingScreen.js";
 import { renderPickTray } from "./screens/pickTray.js";
 import { renderNotEnoughFoods } from "./screens/notEnoughScreen.js";
 import { resetPickScreen } from "./screens/pickScreen.js";
-import { turnPage } from "./ui/kit.js";
+import { turnPage, guardTaps } from "./ui/kit.js";
 import { getFoods } from "./data/foodStore.js";
 import {
   createRound,
@@ -150,4 +150,5 @@ function goCollection() {
   });
 }
 
+guardTaps();
 goTitle();
