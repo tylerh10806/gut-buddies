@@ -79,7 +79,11 @@ export function resolveBuddy(round) {
   return buddyForScore(scoreRound(round));
 }
 
+// Set only when the browser refused to store the collection: then it lasts for this page only.
+let pageOnly = null;
+
 export function loadCollection() {
+  if (pageOnly) return pageOnly;
   try {
     const raw = sessionStorage.getItem(COLLECTION_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -91,7 +95,11 @@ export function loadCollection() {
 export function addToCollection(buddy) {
   const collection = loadCollection();
   collection.push({ id: buddy.id, tier: buddy.tier, earnedAt: Date.now() });
-  sessionStorage.setItem(COLLECTION_KEY, JSON.stringify(collection));
+  try {
+    sessionStorage.setItem(COLLECTION_KEY, JSON.stringify(collection));
+  } catch {
+    pageOnly = collection; // storage blocked or full: keep it for this page, as the onboarding flag does
+  }
   return collection;
 }
 
