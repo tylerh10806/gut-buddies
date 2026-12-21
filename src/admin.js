@@ -20,8 +20,38 @@ let editingId = null; // null = form closed, "new" = adding, else food.id being 
 let pendingArt = null; // art object staged from the open form (before Save)
 
 // Said when the browser refuses a write (its storage is full or blocked). Nothing was changed.
-const SAVE_FAILED = "Could not save. This browser has no room left for pictures. Choose a smaller picture or delete a food you don't need, then try again.";
-const CHANGE_FAILED = "Could not make that change. This browser has no room left or blocks saving. Nothing was changed.";
+const SAY = {
+  save: {
+    full: "Could not save. This browser has no room left. Delete a food that has its own picture, then try again.",
+    blocked: "Could not save. This browser is not letting the page save, so the change was not kept. Leave private browsing or allow site data for this page, then try again.",
+  },
+  change: {
+    full: "Could not make that change. This browser has no room left to save it. Nothing was changed.",
+    blocked: "Could not make that change. This browser is not letting the page save, so nothing was changed. Leave private browsing or allow site data for this page, then try again.",
+  },
+};
+
+// Full or blocked? A tiny write tells: it works when only room is short, and throws when the
+// browser refuses the page. A quota error is "full" even if the tiny write fails too.
+function whyFailed(err) {
+  if (err && err.name === "QuotaExceededError") return "full";
+  try {
+    localStorage.setItem("gutBuddies.probe", "1");
+    localStorage.removeItem("gutBuddies.probe");
+    return "full";
+  } catch {
+    return "blocked";
+  }
+}
+
+// Puts a message in an alert element. The same failure again changes the words (a count), so
+// it is seen and announced again.
+function say(el, message) {
+  const n = el.dataset.said === message ? Number(el.dataset.times) + 1 : 1;
+  el.dataset.said = message;
+  el.dataset.times = n;
+  el.textContent = (n > 1 ? `Tried ${n} times and it still failed. ` : "") + message;
+}
 
 function resizeImageFile(file, maxDim = 200) {
   return new Promise((resolve, reject) => {
@@ -52,6 +82,9 @@ function shapeOptionsHTML(selectedShape) {
     (s) => `<option value="${s}" ${s === selectedShape ? "selected" : ""}>${s}</option>`
   ).join("");
 }
+
+// An edited food's own stored picture, kept unless a new one is chosen.
+const keptPicture = (food) => !!(food && food.art && food.art.type === "image");
 
 function formHTML(food) {
   const isNew = !food;
@@ -86,7 +119,7 @@ function formHTML(food) {
         </div>
         <div id="art-image-panel" class="art-panel" ${isImage ? "" : "hidden"}>
           <input id="f-image" type="file" accept="image/*" aria-label="Choose a picture" aria-describedby="art-hint" />
-          <p class="art-hint" id="art-hint">Picture is automatically resized to fit a square.</p>
+          <p class="art-hint" id="art-hint">${keptPicture(food) ? "The picture shown below is the current one, and it stays unless you choose a new file. " : ""}Picture is automatically resized to fit a square.</p>
         </div>
         <div class="art-preview" id="art-preview"></div>
       </div>
@@ -127,7 +160,8 @@ function updateArtPreview() {
   const art = currentFormArt();
   // Pass the id so a built-in food previews as its photo sticker while its
   // default shape and color are kept, exactly as the game will show it.
-  preview.innerHTML = renderFoodArt({ id: editingId, name: "preview", art }, 90);
+  const kept = art.type === "image" && art !== pendingArt;
+  preview.innerHTML = renderFoodArt({ id: editingId, name: kept ? "Current picture" : "preview", art }, 90);
 }
 
 function bindFormEvents(food) {
@@ -203,8 +237,10 @@ function bindFormEvents(food) {
         const id = generateFoodId(name);
         addFood({ id, name, value, fact, art });
       }
-    } catch {
-      complain(SAVE_FAILED);
+    } catch (err) {
+      say(document.getElementById("form-error"), SAY.save[whyFailed(err)]);
+      // Keep Save and the message together on a small screen.
+      document.querySelector(".admin-form-card").scrollIntoView({ block: "end" });
       return;
     }
     editingId = null;
@@ -222,6 +258,7 @@ function foodRowHTML(food) {
       <div class="admin-row-info">
         <div class="admin-row-name">${escapeHTML(food.name)}</div>
         <div class="admin-row-fact">${escapeHTML(food.fact)}</div>
+        <p class="admin-error admin-row-error" role="alert"></p>
       </div>
       <div class="admin-row-value" title="Nutrition value">${food.value}/10</div>
       <div class="admin-row-actions">
@@ -284,8 +321,8 @@ function render() {
     if (confirm("Reset all foods back to the original defaults? This deletes your edits and uploaded pictures.")) {
       try {
         resetToDefaults();
-      } catch {
-        return showListError(CHANGE_FAILED);
+      } catch (err) {
+        return say(document.getElementById("list-error"), SAY.change[whyFailed(err)]);
       }
       render();
     }
@@ -306,17 +343,17 @@ function render() {
       if (confirm(`Delete "${food.name}"? This can't be undone.${tooFew}`)) {
         try {
           deleteFood(btn.dataset.delete);
-        } catch {
-          return showListError(CHANGE_FAILED);
+        } catch (err) {
+          // Said in the food's own row, which is on screen because its button was just pressed.
+          const row = btn.closest(".admin-row");
+          say(row.querySelector(".admin-row-error"), SAY.change[whyFailed(err)]);
+          row.scrollIntoView({ block: "nearest" });
+          return;
         }
         render();
       }
     });
   });
-}
-
-function showListError(message) {
-  document.getElementById("list-error").textContent = message;
 }
 
 function headerHTML(count) {
