@@ -534,16 +534,17 @@ p { margin: 0; }
   .onboard-body { grid-row: 1 / 4; grid-column: 2; min-height: 0; }
   .onboarding .actions { justify-content: flex-start; }
 }
-/* Narrow landscape phones: Next and the fact fit beside the cloth, clear of the notch (812 wide). */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 830px) {
-  .pick-foot .btn { padding: 0 var(--s-5); }
-  .pick-card .fact-strip .food-art { display: none; } /* the picked food is ticked on the cloth */
-}
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { /* 667 wide: the smallest */
+/* Landscape phones up to 920 wide: the notch takes about 100px, so the gaps, the heading and the
+   button's padding give way to "Time to eat!" (one line from 844 wide, two below). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 920px) {
   .game-layout { gap: var(--s-2); }
   .pick-card { column-gap: var(--s-2); }
   .pick-foot .btn { padding: 0 var(--s-3); }
   .hud .plate { font-size: var(--fs-1); padding: var(--s-2); }
+  .pick-card .fact-strip .food-art { display: none; } /* the picked food is ticked on the cloth */
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { /* 667 wide: the smallest */
+  .reveal-side .actions .btn { padding: 0 var(--s-3); } /* one line, and the focus ring isn't cut */
 }
 /* Desktop and wide: a table. Wood edge to edge; each screen is a sheet of paper on it, the pick
    page is the cloth itself with the lunchbox at its left. Max 1200px of content. */
