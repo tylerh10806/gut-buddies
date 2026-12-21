@@ -2,13 +2,14 @@ import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { renderBuddyShelves } from "./buddyShelves.js";
 import { buddySrc, buddyFootGap } from "../art/buddyArt.js";
 import { playChime } from "../audio/sounds.js";
-import { label, ms, holdButtons, HOLD_MS } from "../ui/kit.js";
+import { label, ms, leftover, showWhenReady, HOLD_MS } from "../ui/kit.js";
 
 // The end of a round (reveal v3, approved by Tyler): the page turns onto a dimmed stage, a
 // spotlight comes on over the empty plinth, the buddy's grey silhouette peeks up from the
 // bottom edge and ducks, then jumps up onto the plinth and, in the light, becomes the colour
 // buddy with a gold flare and the chime. Then its name, the lights, and the shelves with it
-// in its place. A repeat buddy skips the peek. A tap anywhere skips to the end. The timing is
+// in its place. A repeat buddy skips the peek. A tap anywhere skips to the end, unless it
+// is the rest of a run of taps from the eating (ui/kit.js). The buttons come last. The timing is
 // in CSS (main.css, "Reveal"); this file places the light and the jump from the final layout.
 export function renderRevealScreen(container, { buddy, collection, isNew, onPlayAgain, onViewCollection }) {
   const counts = {};
@@ -33,8 +34,8 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
         <p class="reveal-sub">Gut Buddy #${buddy.tier} of ${GUT_BUDDIES.length}${counts[buddy.id] > 1 ? `<span class="sub-count"> (you have ${counts[buddy.id]})</span>` : ""}</p>
         ${renderBuddyShelves({ counts, highlightId: buddy.id })}
         <div class="actions">
-          <button class="btn" id="again-btn">${label("again", "Play again")}</button>
-          <button class="btn secondary" id="view-btn">${label("shelf", "My buddies")}</button>
+          <button class="btn keep-place" id="again-btn" hidden>${label("again", "Play again")}</button>
+          <button class="btn secondary keep-place" id="view-btn" hidden>${label("shelf", "My buddies")}</button>
         </div>
       </div>
     </div>
@@ -44,8 +45,6 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
   const peek = scr.querySelector(".reveal-peek");
   const sil = scr.querySelector(".reveal-sil");
   const again = scr.querySelector("#again-btn");
-  // not live until the buddy has been on screen for a moment (set again at settle)
-  holdButtons(scr.querySelectorAll(".actions .btn"), 1e5);
   again.addEventListener("click", onPlayAgain);
   scr.querySelector("#view-btn").addEventListener("click", onViewCollection);
 
@@ -100,26 +99,30 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
     playChime();
   };
   const tChime = setTimeout(chime, ms("--t-burst", scr));
-  // Settled: focus moves to Play again, so a keyboard player can go straight on.
+  // Settled: the buddy has a moment on its own, then the buttons come, working, and focus moves
+  // to Play again, so a keyboard player can go straight on (and a screen reader says it).
   const settle = () => {
     if (!scr.isConnected) return;
-    if (!scr.classList.contains("settled")) holdButtons(scr.querySelectorAll(".actions .btn"), HOLD_MS.reveal);
     scr.classList.add("settled");
-    if (!scr.contains(document.activeElement)) again.focus({ preventScroll: true });
+    showWhenReady([...scr.querySelectorAll(".actions .btn")], HOLD_MS.reveal, () => {
+      if (!scr.contains(document.activeElement)) again.focus({ preventScroll: true });
+    });
   };
   const tSettle = setTimeout(settle, ms("--t-settled", scr) + ms("--dur-page"));
 
-  // A tap anywhere (not on a button, the page's edges too) skips to the settled frame; the
-  // chime plays if it hasn't. The listener goes when it has skipped or the screen has left.
-  const skip = (e) => {
-    if (scr.isConnected && (scr.classList.contains("settled") || !e.target.closest("button"))) {
-      clearTimeout(tChime);
-      clearTimeout(tSettle);
-      scr.classList.add("done");
-      chime();
-      settle();
-    } else if (scr.isConnected) return;
+  // A tap anywhere (the page's edges too) skips to the settled frame; the chime plays if it
+  // hasn't. The listener goes when it has settled or the screen has left.
+  const began = performance.now();
+  const skip = () => {
+    const playing = scr.isConnected && !scr.classList.contains("settled");
+    if (playing && leftover(began)) return;
     document.removeEventListener("click", skip);
+    if (!playing) return;
+    clearTimeout(tChime);
+    clearTimeout(tSettle);
+    scr.classList.add("done");
+    chime();
+    settle();
   };
   // from the next task on, so the click that led here can't skip it
   setTimeout(() => document.addEventListener("click", skip), 0);

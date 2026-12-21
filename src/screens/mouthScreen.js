@@ -1,6 +1,6 @@
 import { renderFoodArt } from "../art/foodShapes.js";
 import { allPicks } from "../state/game.js";
-import { label, ms, holdButtons, HOLD_MS } from "../ui/kit.js";
+import { label, ms, leftover, showWhenReady, HOLD_MS } from "../ui/kit.js";
 import { playChomp, playGulp, playSparkle, resumeAudio } from "../audio/sounds.js";
 import {
   KID_SPRITE,
@@ -18,8 +18,8 @@ import {
 // The eating screen: the picked foods wait on the table in front of the kid; on
 // "Yum yum!" he eats them one by one (see src/art/kidEater.js for the art and
 // the timeline), then a sparkle trail runs to his glowing tummy and the round
-// moves on to the reveal. While he eats, the button is "Skip" (the same skip as a
-// tap on the kid). The stage scales as a whole (--eat-scale, never over 2x).
+// moves on to the reveal. While he eats there is a "Skip" (the same skip as a tap
+// on the kid) in the heading's place, away from where "Yum yum!" was. The stage scales as a whole (--eat-scale, never over 2x).
 
 const FPS = 60;
 const ART = 96; // foods are rendered at this size and scaled in place
@@ -40,7 +40,7 @@ export function renderMouthScreen(container, { round, onChewDone }) {
   });
   container.innerHTML = `
     <div class="card mouth-scene" id="mouth-scene">
-      <h2 class="plate heading">Time to eat!</h2>
+      <h2 class="plate heading" tabindex="-1">Time to eat!</h2>
       <p class="lede">Gut buddies live in your tummy. Let's eat!</p>
       <div class="eater-wrap">
       <div class="eater-stage" id="eater-stage" style="width:${STAGE.w}px;height:${STAGE.h}px">
@@ -58,13 +58,14 @@ export function renderMouthScreen(container, { round, onChewDone }) {
       </div>
       </div>
       <div class="actions">
-        <button class="btn" id="chew-btn" disabled>${label("spoon", "Yum yum!")}</button>
-        <button class="btn secondary" id="skip-btn" hidden>${label("skip", "Skip")}</button>
+        <button class="btn keep-place" id="chew-btn" disabled>${label("spoon", "Yum yum!")}</button>
       </div>
+      <button class="btn secondary keep-place eat-skip" id="skip-btn" hidden>${label("skip", "Skip")}</button>
     </div>
   `;
 
-  const stage = container.querySelector("#eater-stage");
+  const scene = container.querySelector("#mouth-scene");
+  const stage = scene.querySelector("#eater-stage");
   const box = stage.querySelector(".eater-box");
   const body = box.querySelector(".eater-body.cur");
   const prev = box.querySelector(".eater-body.prev");
@@ -158,13 +159,14 @@ export function renderMouthScreen(container, { round, onChewDone }) {
   setTimeout(stopIdle, ms("--idle-max"));
 
   // Enable the button once the sprite is decoded (no blank frames), with a
-  // fallback so a slow decode never blocks the round.
+  // fallback so a slow decode never blocks the round, and not before its hold (ui/kit.js):
+  // it looks unavailable until a tap works.
+  const readyAt = performance.now() + HOLD_MS.eat;
   let ready = false;
   const enable = () => {
     if (ready) return;
     ready = true;
-    btn.disabled = false;
-    holdButtons([btn], HOLD_MS.eat);
+    setTimeout(() => (btn.disabled = false), Math.max(0, readyAt - performance.now()));
   };
   const img = new Image();
   img.src = KID_SPRITE;
@@ -185,15 +187,16 @@ export function renderMouthScreen(container, { round, onChewDone }) {
     return out;
   }
 
-  // Plays a list of states at FPS. Tapping the kid skips to the end.
+  // Plays a list of states at FPS. Skip goes to the end, and so does tapping the kid, unless
+  // the tap is the rest of the run that pressed "Yum yum!" (ui/kit.js).
   function play(states) {
     return new Promise((resolve) => {
       let t0 = null;
       let last = -1;
       let skip = false;
-      const doSkip = () => (skip = true);
-      stage.addEventListener("click", doSkip, { once: true });
-      skipBtn.addEventListener("click", doSkip, { once: true });
+      const began = performance.now();
+      stage.addEventListener("click", () => leftover(began) || (skip = true));
+      skipBtn.addEventListener("click", () => (skip = true));
       const tick = (now) => {
         if (!stage.isConnected) return resolve(false);
         if (t0 === null) t0 = now;
@@ -215,12 +218,15 @@ export function renderMouthScreen(container, { round, onChewDone }) {
     started = true;
     resumeAudio();
     stopIdle();
-    // The button becomes Skip, in the same place (buttons.md rule 5), and keeps the focus.
-    // Skip is held for a moment, so a second tap of the same burst does nothing (ui/kit.js).
-    holdButtons([skipBtn], HOLD_MS.skip);
+    // The button goes (its place stays empty) and the focus waits on the heading; then Skip
+    // takes the heading's place, and the focus if it is still there.
+    const heading = scene.querySelector(".plate.heading");
+    heading.focus({ preventScroll: true });
     btn.hidden = true;
-    skipBtn.hidden = false;
-    skipBtn.focus({ preventScroll: true });
+    showWhenReady([skipBtn], HOLD_MS.skip, () => {
+      scene.classList.add("skippable");
+      if (document.activeElement === heading || document.activeElement === document.body) skipBtn.focus({ preventScroll: true });
+    });
     const skipped = await play(reduced ? reducedTimeline() : buildTimeline(foods.map((f) => f.b), FPS));
     // A timer, not an animation event: the hand-off must never hang.
     setTimeout(() => stage.isConnected && onChewDone(), skipped ? 300 : 0);

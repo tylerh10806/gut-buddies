@@ -106,6 +106,7 @@ p { margin: 0; }
 .btn.secondary { background: var(--brass); color: var(--brass-ink); box-shadow: 0 var(--lip) 0 var(--brass-edge); }
 .btn:disabled { cursor: not-allowed; background: var(--off); color: var(--off-ink); box-shadow: 0 var(--lip) 0 var(--off-lip); }
 .btn[hidden] { display: none; }
+.btn.keep-place[hidden] { display: inline-flex; visibility: hidden; } /* not ready yet: unseen, unreachable, its place kept (ui/kit.js showWhenReady) */
 .btn:active:not(:disabled) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--tomato-lip); }
 .btn.secondary:active:not(:disabled) { box-shadow: 0 0 0 var(--brass-edge); }
 /* Onboarding's skip: a full kid target that reads as a link, not a third button. */
@@ -205,6 +206,7 @@ p { margin: 0; }
 
 /* ---- Page turn between screens (motion.md rule 2; ui/kit.js) ---- */
 .page-turn { display: none; }
+.page-turn .btn { animation: none !important; } /* the page that leaves: its buttons don't arrive again */
 @media (prefers-reduced-motion: no-preference) {
   .page-turn { display: block; position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--paper); transform-origin: 0 100%;
     box-shadow: 12px 0 30px rgba(59, 42, 30, .35); animation: page-turn var(--dur-page) var(--ease-in) both; }
@@ -239,6 +241,14 @@ p { margin: 0; }
 .eater-wrap { grid-area: s; position: relative; width: calc(300px * var(--eat-scale)); height: calc(272px * var(--eat-scale)); }
 .eater-wrap .eater-stage { position: absolute; left: 0; top: 0; margin: 0; transform: scale(var(--eat-scale)); transform-origin: 0 0; cursor: pointer; }
 .mouth-scene .actions { grid-area: a; margin-top: var(--s-2); }
+#chew-btn:disabled { pointer-events: none; }
+.mouth-scene .plate:focus { outline: none; } /* holds the focus until Skip comes, not a control */
+/* Skip takes the place of the heading and its line (they have done their job once he eats):
+   away from "Yum yum!", the kid, the foods and the table at every size, and nothing moves. */
+.eat-skip { grid-area: h-start / h-start / l-end / h-end; align-self: center; position: relative; z-index: 1; }
+.mouth-scene .plate, .mouth-scene .lede { transition: opacity var(--dur-quick) var(--ease-out); }
+.mouth-scene.skippable .plate, .mouth-scene.skippable .lede { opacity: 0; }
+.mouth-scene.skippable .eat-skip { animation: show var(--dur-quick) var(--ease-out); }
 /* The eater (src/screens/mouthScreen.js, art in src/art/kidEater.js). Every layer is the
    200x240 box; the sprite has 11 cells, 200px apart. */
 .eater-stage { position: relative; }
@@ -346,10 +356,12 @@ p { margin: 0; }
   .reveal-buddy { animation: show var(--dur-instant) var(--ease-out) var(--t-burst) both; }
   .reveal-flare { animation: flare var(--dur-page) var(--ease-out) var(--t-burst) forwards; }
   .reveal-plinth .plate.name, .new-tag { animation: pop var(--spring-pop-dur) var(--spring-pop) var(--t-named) both, show var(--dur-quick) var(--ease-out) var(--t-named) both; }
-  .reveal-side > * { animation: rise var(--dur-page) var(--ease-out) var(--t-settled) both; }
+  .reveal-side > :not(.actions) { animation: rise var(--dur-page) var(--ease-out) var(--t-settled) both; }
+  .reveal-side .actions .btn:not([hidden]) { animation: rise var(--dur-page) var(--ease-out); } /* when they work (revealScreen.js) */
   .reveal-side .shelf-slot.highlight { animation: pop-scale var(--spring-pop-dur) var(--spring-pop) var(--t-settled) both; } /* scale, not transform: the slot's own translate stays */
   .reveal-screen.repeat .reveal-peek { animation: none; }
   .reveal-screen.done *, .reveal-screen.done { animation-delay: 0s !important; animation-duration: 0s !important; } /* a tap skips to settled */
+  .reveal-screen.done .actions .btn { animation-duration: var(--dur-page) !important; } /* they still come after it */
 }
 /* Reduced motion: no turn, peek or jump; the silhouette already stands in the dim; the light
    fades on, the silhouette fades to colour, then the name, the lights, the shelves: fades only. */
@@ -367,7 +379,8 @@ p { margin: 0; }
   .reveal-sil { opacity: 1; animation: hide var(--dur-quick) var(--ease-out) var(--t-burst) forwards; }
   .reveal-buddy { animation: show var(--dur-quick) var(--ease-out) var(--t-burst) both; }
   .reveal-plinth .plate.name, .new-tag { animation: show var(--dur-quick) var(--ease-out) var(--t-named) both; }
-  .reveal-side > * { animation: show var(--dur-quick) var(--ease-out) var(--t-settled) both; }
+  .reveal-side > :not(.actions) { animation: show var(--dur-quick) var(--ease-out) var(--t-settled) both; }
+  .reveal-side .actions .btn:not([hidden]) { animation: show var(--dur-quick) var(--ease-out); }
   .reveal-screen.done *, .reveal-screen.done { animation-delay: 0s !important; animation-duration: 0s !important; }
 }
 @keyframes show { from { opacity: 0; } to { opacity: 1; } }
@@ -558,8 +571,7 @@ p { margin: 0; }
   .reveal-side .actions { grid-area: act; }
   .reveal-side .actions .btn { min-width: 0; width: 100%; }
 }
-/* Before it settles, a tap on the (still hidden) buttons is a skip, not a new round; the
-   keyboard can use them from frame 0. */
+/* Before it settles, a tap on the side is a skip. */
 .reveal-screen:not(.settled) .reveal-side { pointer-events: none; }
 /* The smallest phones (320 wide): everything still fits across. */
 @media (max-width: 340px) {

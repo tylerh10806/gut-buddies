@@ -59,34 +59,60 @@ export function turnPage(app) {
   setTimeout(() => layer.remove(), ms("--dur-page") + 50);
 }
 
-// A press is for the screen the child is looking at. A button that ends a step (Yum yum!, Skip,
-// Play again, My buddies) is held for a moment after it is ready (holdButtons): earlier presses
-// do nothing, so a second thumb, steady tapping or a held Enter can't skip the eating or the
-// reveal. The first press after that works. A key that repeats (held) never presses a button.
+// Impatient presses (kids tap again and again). Two rules, for two kinds of child, and nothing
+// that looks live ever ignores a press:
+// 1. Fast tapping: a run of presses, each within RUN_MS of the last, belongs to the step it
+//    began on. What is left of it (leftover) doesn't skip the eating or the buddy's hop.
+// 2. Holds: a button that ends a step (Yum yum!, Skip, Play again, My buddies) comes after
+//    HOLD_MS. Until then Yum yum! looks unavailable and the others aren't shown (showWhenReady,
+//    which also waits for a run in their own place to stop). Once shown, every press counts.
+// A key that repeats (held) never presses a button.
 export const HOLD_MS = { eat: 700, skip: 1500, reveal: 1000 };
+const RUN_MS = 1200; // a slow tapper (one a second) is still one run
+const SPOT_PX = 24; // a finger's miss around a button
 
-export function holdButtons(buttons, delay) {
-  const at = performance.now() + delay;
-  buttons.forEach((b) => (b.dataset.readyAt = at));
+const run = { start: -Infinity, last: -Infinity };
+let recent = []; // presses of the last RUN_MS; a key has no place, so it counts everywhere
+
+function pressed(place) {
+  const t = performance.now();
+  if (t - run.last > RUN_MS) run.start = t;
+  run.last = t;
+  recent = recent.filter((p) => t - p.t < RUN_MS);
+  recent.push({ t, ...place });
 }
 
-export function guardPresses() {
-  window.addEventListener(
-    "click",
-    (e) => {
-      const b = e.isTrusted && e.target.closest && e.target.closest("[data-ready-at]");
-      if (b && performance.now() < Number(b.dataset.readyAt)) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }
-    },
-    true
-  );
+export function watchPresses() {
+  window.addEventListener("pointerdown", (e) => e.isTrusted && pressed({ x: e.clientX, y: e.clientY }), true);
   window.addEventListener(
     "keydown",
     (e) => {
+      if (!e.isTrusted || (e.key !== "Enter" && e.key !== " ")) return;
+      pressed({});
       if (e.repeat && e.target.closest && e.target.closest("button")) e.preventDefault();
     },
     true
   );
+}
+
+// Is the press being handled now the rest of a run that began before the step (a time from
+// performance.now())? A screen reader's click has no press before it, so it is never one.
+export const leftover = (step) => run.start < step && performance.now() - run.last < RUN_MS;
+
+// Shows buttons that are in the page but `hidden`, keeping their place (.keep-place), once
+// `delay` has passed and nobody is tapping where they will be. `shown` runs right after.
+export function showWhenReady(buttons, delay, shown) {
+  const at = performance.now() + delay;
+  const check = () => {
+    if (!buttons[0].isConnected) return;
+    const spots = buttons.map((b) => b.getBoundingClientRect());
+    const near = (p) =>
+      p.x === undefined ||
+      spots.some((r) => p.x > r.left - SPOT_PX && p.x < r.right + SPOT_PX && p.y > r.top - SPOT_PX && p.y < r.bottom + SPOT_PX);
+    const wait = Math.max(at, ...recent.filter(near).map((p) => p.t + RUN_MS)) - performance.now();
+    if (wait > 0) return setTimeout(check, Math.ceil(wait));
+    buttons.forEach((b) => (b.hidden = false));
+    shown();
+  };
+  check();
 }

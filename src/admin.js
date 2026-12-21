@@ -145,6 +145,7 @@ function bindFormEvents(food) {
   document.getElementById("f-shape").addEventListener("change", updateArtPreview);
   document.getElementById("f-color").addEventListener("input", updateArtPreview);
 
+  let imageError = ""; // what we said about the last bad picture: goes once a good one is in
   document.getElementById("f-image").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -152,8 +153,10 @@ function bindFormEvents(food) {
       const dataUrl = await resizeImageFile(file);
       pendingArt = { type: "image", src: dataUrl };
       updateArtPreview();
+      if (imageError && document.getElementById("form-error").textContent === imageError) complain("");
     } catch (err) {
-      complain(err.message, "f-image");
+      imageError = err.message;
+      complain(imageError, "f-image");
     }
   });
 
