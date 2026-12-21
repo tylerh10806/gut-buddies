@@ -2,7 +2,7 @@ import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { renderBuddyShelves } from "./buddyShelves.js";
 import { buddySrc, buddyFootGap } from "../art/buddyArt.js";
 import { playChime } from "../audio/sounds.js";
-import { label, ms } from "../ui/kit.js";
+import { label, ms, markStep } from "../ui/kit.js";
 
 // The end of a round (reveal v3, approved by Tyler): the page turns onto a dimmed stage, a
 // spotlight comes on over the empty plinth, the buddy's grey silhouette peeks up from the
@@ -25,13 +25,12 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
           <div class="reveal-hop"><div class="reveal-peek"><div class="reveal-squash">
             <img class="reveal-sil" src="${buddySrc(buddy, { locked: true })}" alt="" draggable="false">
             <img class="reveal-buddy" src="${buddySrc(buddy)}" alt="${buddy.name}" draggable="false">
-          </div></div></div>
+          </div></div>${isNew ? `<span class="new-tag">NEW!</span>` : ""}</div>
           <div class="reveal-plinth"><span class="plate name">${buddy.name}</span></div>
-          ${isNew ? `<span class="new-tag">NEW!</span>` : ""}
         </div>
       </div>
       <div class="reveal-side">
-        <p class="reveal-sub">Gut Buddy #${buddy.tier} of ${GUT_BUDDIES.length}${counts[buddy.id] > 1 ? ` (you have ${counts[buddy.id]})` : ""}</p>
+        <p class="reveal-sub">Gut Buddy #${buddy.tier} of ${GUT_BUDDIES.length}${counts[buddy.id] > 1 ? `<span class="sub-count"> (you have ${counts[buddy.id]})</span>` : ""}</p>
         ${renderBuddyShelves({ counts, highlightId: buddy.id })}
         <div class="actions">
           <button class="btn" id="again-btn">${label("again", "Play again")}</button>
@@ -81,6 +80,12 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
     while (z > a && !row(z)) z--;
     const k = hop.offsetHeight / h;
     peek.style.setProperty("--peek", `${-Math.round(a * k + ((z - a + 1) * k) / 3)}px`);
+    // NEW! sits at the shoulder of this figure: the right edge of its top third.
+    const col = (x) => { for (let y = a; y < a + (z - a) / 3; y++) if (d[(y * w + x) * 4 + 3] > 128) return true; return false; };
+    let right = w - 1;
+    while (right > 0 && !col(right)) right--;
+    hop.style.setProperty("--fig-right", `${Math.round(right * k)}px`);
+    hop.style.setProperty("--fig-top", `${Math.round(a * k)}px`);
   };
   if (sil.complete && sil.naturalWidth) measurePeek();
   else sil.addEventListener("load", measurePeek, { once: true });
@@ -96,6 +101,7 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
   // Settled: focus moves to Play again, so a keyboard player can go straight on.
   const settle = () => {
     if (!scr.isConnected) return;
+    if (!scr.classList.contains("settled")) markStep(); // the buttons are live now: not for the taps before
     scr.classList.add("settled");
     if (!scr.contains(document.activeElement)) again.focus({ preventScroll: true });
   };

@@ -48,7 +48,6 @@
     0.971, 0.978, 0.989, 0.998, 1.003, 1.005, 1.004, 1.003, 1); --spring-wobble-dur: 621ms;
 
   /* Old names, still read by screens not yet rebuilt; each goes when its screen is redone. */
-  --panel: #ffffff; --accent: var(--tomato); --accent2: var(--sunny); --good: var(--leaf-dark); --radius: var(--r-box);
 
   font-family: var(--text);
 }
@@ -79,7 +78,6 @@ strong { font-weight: 700; }
 h1, h2, h3 { margin: 0; font-family: var(--head); line-height: 1.2; }
 p { margin: 0; }
 .card { background: none; border-radius: 0; padding: 0; }
-.tooltip { display: none; } /* the hover tooltip is replaced by the fact strip */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---- Buttons (buttons.md): real <button>s, an icon before the word, 76px, a 6px lip ---- */
@@ -136,6 +134,13 @@ p { margin: 0; }
   white-space: nowrap;
 }
 .plate.name { font-size: var(--fs-3); }
+/* Food art (art/foodShapes.js): a photo sticker, a parent's uploaded picture (its own size, up to
+   200px, so the frame must hold it) or a drawn shape. --art is the size asked for; a slot,
+   a square, the fact strip and the admin row each set their own. */
+.food-art { display: block; }
+.food-upload { display: grid; place-items: center; width: var(--art); height: var(--art); }
+.food-upload img { display: block; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; border: 3px solid #fff; border-radius: var(--r-plate); background: #fff; }
+
 .lede { font-size: var(--fs-1); font-weight: 700; color: var(--muted); max-width: 24em; text-align: center; }
 
 /* ---- Title ---- */
@@ -187,6 +192,7 @@ p { margin: 0; }
 .fly-ghost { position: fixed; z-index: 60; pointer-events: none; object-fit: contain; margin: 0; }
 
 /* The fact strip: reserved height, the food's sticker, its name and its fact */
+.pick-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
 .fact-strip { width: 0; min-width: 100%; /* its text never sizes the page */ min-height: var(--fact-h); display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); text-align: left;
   background: #fff; border: 3px solid var(--wood); border-radius: var(--r-sec); box-shadow: 0 3px 0 rgba(59, 42, 30, .15); }
 .fact-strip .food-art { width: var(--sticker); height: var(--sticker); flex: none; object-fit: contain; }
@@ -196,7 +202,6 @@ p { margin: 0; }
 
 /* ---- A kind dead end (too few foods) ---- */
 .note-screen { display: flex; flex-direction: column; align-items: center; gap: var(--s-5); text-align: center; }
-.note-text { max-width: 20em; font-size: var(--fs-2); font-family: var(--head); font-weight: 600; }
 
 /* ---- Page turn between screens (motion.md rule 2; ui/kit.js) ---- */
 .page-turn { display: none; }
@@ -231,7 +236,7 @@ p { margin: 0; }
 .mouth-scene { display: grid; grid-template-areas: "h" "l" "s" "a"; justify-items: center; gap: var(--s-3); }
 .mouth-scene .plate { grid-area: h; }
 .mouth-scene .lede { grid-area: l; }
-.eater-wrap { grid-area: s; position: relative; width: calc(300px * var(--eat-scale)); height: calc(262px * var(--eat-scale)); }
+.eater-wrap { grid-area: s; position: relative; width: calc(300px * var(--eat-scale)); height: calc(272px * var(--eat-scale)); }
 .eater-wrap .eater-stage { position: absolute; left: 0; top: 0; margin: 0; transform: scale(var(--eat-scale)); transform-origin: 0 0; cursor: pointer; }
 .mouth-scene .actions { grid-area: a; margin-top: var(--s-2); }
 /* The eater (src/screens/mouthScreen.js, art in src/art/kidEater.js). Every layer is the
@@ -305,7 +310,7 @@ p { margin: 0; }
 .reveal-flare { position: absolute; z-index: 44; left: 50%; bottom: calc(var(--plinth-h) - var(--s-2)); width: calc(var(--buddy) * 1.3); aspect-ratio: 1;
   margin: 0 0 calc(var(--buddy) * -.65) calc(var(--buddy) * -.65); border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(closest-side, transparent 52%, rgba(var(--glow), .9) 64%, rgba(var(--glow), 0) 78%); }
-.new-tag { position: absolute; z-index: 45; top: var(--s-2); right: calc(var(--buddy) * -.25); transform: rotate(10deg); font-family: var(--head); font-weight: 700;
+.new-tag { position: absolute; top: var(--fig-top, 0px); left: calc(var(--fig-right, 75%) - var(--s-2)); /* at the figure's shoulder: measured, revealScreen.js */ transform: rotate(10deg); white-space: nowrap; font-family: var(--head); font-weight: 700;
   font-size: var(--fs-1); color: #fff; background: var(--tomato); border: 3px solid #fff; border-radius: var(--r-pill); padding: var(--s-1) var(--s-3);
   box-shadow: 0 3px 6px rgba(59, 42, 30, .3); }
 .reveal-side { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); width: 100%; }
@@ -391,7 +396,7 @@ p { margin: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(var(--s-4)); } }
 
 /* ---- Collection shelves (collection and reveal; buddyShelves.js) ---- */
-.buddy-shelves { container-type: inline-size; margin: 0; }
+.shelf-row { container-type: inline-size; }
 .shelf-row::before { content: ""; display: block; aspect-ratio: 100 / 14; } /* room for the buddies: the shelf art's geometry, not a gap */
 .shelf-wood { position: relative; }
 .shelf-img { display: block; width: 100%; height: auto; user-select: none; }
@@ -410,9 +415,7 @@ p { margin: 0; }
   font-family: var(--head); font-size: var(--fs-1); font-weight: 700; line-height: 1.2; text-align: center; }
 .shelf-plate .plate-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container (min-width: 500px) { .shelf-count { top: 8%; right: 4%; } } /* big buddies: beside the head */
-@container (max-width: 260px) { /* the reveal's phone shelves: the badge would cover the buddy; the line above says it */
-  .shelf-count { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-}
+.sub-count { display: none; }
 @container (min-width: 800px) {
   .shelf-plate { width: auto; height: auto; padding: var(--s-1) var(--s-2); }
   .shelf-plate.locked { width: 12%; height: var(--s-4); padding: 0; }
@@ -434,9 +437,50 @@ p { margin: 0; }
 }
 
 /* ---- Sizes ---- */
+/* Upright phones and tablets: the fact and Next stay at the bottom of the screen when the
+   cloth is taller than it (short phones, a parent's long fact); the foods scroll under them. */
+@media (orientation: portrait), (max-width: 599px) {
+  .pick-foot { position: sticky; z-index: 5; bottom: calc(var(--pad-b) + env(safe-area-inset-bottom)); background: var(--cream); border-radius: var(--r-sec);
+    box-shadow: 0 0 0 var(--s-2) var(--cream), 0 var(--s-5) 0 var(--s-2) var(--cream); }
+}
+/* Upright phone with the browser's bars showing (390 x 664 on an iPhone): the lunchbox lies
+   down under its plate, and the foods go 5 across where 75px squares fit. */
+@media (max-width: 599px) and (max-height: 779px), (min-width: 384px) and (max-width: 599px) and (max-height: 829px) {
+  :root { --pad: var(--s-2); }
+  .game-layout, .pick-card, .pick-foot { gap: var(--s-2); }
+  .tray-card { flex-direction: column-reverse; gap: var(--s-2); }
+  .hud { flex-direction: row; align-items: center; }
+  .lunchbox { flex-direction: row; margin-top: 0; }
+  .lunchbox::before { display: none; }
+}
+@media (min-width: 384px) and (max-width: 599px) and (max-height: 829px) {
+  [data-screen="pick"] body { padding-inline: 0; }
+  .pick-card .food-grid { grid-template-columns: repeat(5, 1fr); padding: var(--s-1); border-radius: 0; }
+  .food-square { aspect-ratio: 1; }
+  .pick-foot { padding-inline: var(--s-3); box-shadow: none; }
+}
+/* The reveal there: no room for readable shelves over the buttons, so they come after them. */
+@media (max-width: 599px) and (max-height: 799px) {
+  .reveal-side .actions { order: -1; }
+  .reveal-side .reveal-sub { order: -2; }
+  .reveal-side .buddy-shelves { width: 100%; }
+}
+/* Taller phones: small shelves over the buttons. The x2 badge would cover the buddy there, so the
+   line under the plinth says it. */
+@media (max-width: 599px) and (min-height: 800px) {
+  .sub-count { display: inline; }
+  .reveal-side .shelf-count { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+/* Tablet upright: the foods 5 across. */
+@media (min-width: 600px) and (orientation: portrait) {
+  :root { --slot-size: 44px; --eat-scale: 1.6; --buddy: 260px; --sticker: 48px; }
+  .pick-card { width: auto; margin: 0; }
+  .pick-card .food-grid { grid-template-columns: repeat(5, minmax(75px, 136px)); width: auto; }
+  .food-square { aspect-ratio: 1; }
+}
 @media (max-width: 370px) {
   :root { --eat-scale: 1.1; --buddy: 180px; --sticker: 32px; --slot-size: 28px; --fact-lines: 4; }
-  .game-layout, .pick-card { gap: var(--s-2); }
+  .game-layout, .pick-card, .pick-foot { gap: var(--s-2); }
   .title-buddies .buddy-img { width: 84px; height: 84px; margin-bottom: calc(var(--foot-gap) * -84px); }
   .title-buddies .buddy-img.big { width: 112px; height: 112px; margin-bottom: calc(var(--foot-gap) * -112px); }
   .onboarding .actions { flex-wrap: wrap-reverse; } /* Let's play! above Back when they don't fit side by side */
@@ -449,12 +493,10 @@ p { margin: 0; }
   .tray-card { flex: none; flex-direction: column; gap: var(--s-3); }
   #content-panel { flex: 1; }
   .hud { align-items: center; }
-  .pick-card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: var(--s-4); align-items: center; }
-  .pick-card .food-grid { grid-row: 1 / 3; grid-template-columns: repeat(5, 76px); width: auto; padding: var(--s-1); }
+  .pick-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-4); align-items: center; }
+  .pick-card .food-grid { grid-template-columns: repeat(5, 76px); width: auto; padding: var(--s-1); }
   .food-square { aspect-ratio: 1; }
   .pick-card .fact-strip { padding: var(--s-2); gap: var(--s-2); }
-  .pick-card .fact-strip { align-self: end; }
-  .pick-card .actions { align-self: start; }
   .mouth-scene { grid-template-areas: "s h" "s l" "s a"; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s-6); }
   .mouth-scene .plate { align-self: end; }
   .mouth-scene .actions { align-self: start; margin: 0; }
@@ -467,6 +509,10 @@ p { margin: 0; }
   .title-buddies .buddy-img { width: 80px; height: 80px; margin-bottom: calc(var(--foot-gap) * -80px); }
   .title-buddies .buddy-img.big { width: 104px; height: 104px; margin-bottom: calc(var(--foot-gap) * -104px); }
   .reveal-side .buddy-shelves { width: 100%; max-width: 300px; }
+  .reveal-main { gap: var(--s-2); }
+  .collection-screen { flex-flow: row wrap; justify-content: center; gap: var(--s-3) var(--s-5); }
+  .collection-screen .buddy-shelves { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .collection-screen .actions { width: 100%; }
   .onboarding { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-6); align-items: center; text-align: left; }
   .onboard-head { align-items: flex-start; }
   .onboard-body { grid-row: 1 / 4; grid-column: 2; min-height: 0; }
@@ -488,31 +534,36 @@ p { margin: 0; }
   .lunchbox { gap: var(--s-2); padding: var(--s-3); }
   .box-row { gap: var(--s-2); padding: var(--s-2); }
   .pick-card { padding: var(--s-5); background: var(--cloth); border-radius: var(--r-box); box-shadow: 0 12px 30px rgba(59, 42, 30, .35); }
-  .pick-card .food-grid { background: none; box-shadow: none; grid-template-columns: repeat(5, 120px); width: auto; padding: 0; }
+  .pick-card .food-grid { background: none; box-shadow: none; grid-template-columns: repeat(5, clamp(76px, calc((100dvh - 2 * var(--pad) - 2 * var(--s-5) - 2 * var(--s-3) - var(--fact-h) - var(--btn-h) - var(--lip)) / 4), 120px)); width: auto; padding: 0; } /* smaller on a short laptop: Next stays on screen */
   .food-square { aspect-ratio: 1; }
   .fact-strip p { font-size: var(--fs-1); line-height: 1.3; }
   .mouth-scene { grid-template-areas: "s h" "s l" "s a"; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s-7); padding: var(--s-5) var(--s-7); }
   .mouth-scene .plate { align-self: end; }
-  .mouth-scene .lede { font-size: var(--fs-2); }
   .mouth-scene .actions { align-self: start; }
   .reveal-side .buddy-shelves { width: 100%; }
   .collection-screen { width: 100%; padding-block: var(--s-5); gap: var(--s-3); }
   .collection-screen .buddy-shelves { width: min(100%, 820px); } /* names from 800px (type.md rule 7), and it fits 900 tall */
   .onboard-body { max-width: 640px; }
 }
-/* Landscape phone and desktop: the stage in the middle of the screen (Tyler: nearer the centre),
-   the heading and shelves on its left, the buttons on its right. All placed from frame 0. */
+/* Landscape phone and desktop: the stage in the middle of the screen (Tyler: nearer the centre)
+   with its heading over it and its number under it, the shelves on its left, the buttons on its
+   right. All placed from frame 0. */
 @media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (min-height: 600px) {
-  .reveal-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "head stage act" "shelves stage act" "sub stage act";
-    align-content: center; justify-items: center; column-gap: var(--s-6); row-gap: var(--s-3); }
-  .reveal-main, .reveal-side { display: contents; }
-  .reveal-main .plate.heading { grid-area: head; }
-  .reveal-stage { grid-area: stage; align-self: center; }
+  .reveal-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "shelves main act" "shelves sub act";
+    align-content: center; justify-items: center; align-items: center; column-gap: var(--s-6); row-gap: var(--s-2); }
+  .reveal-side { display: contents; }
+  .reveal-main { grid-area: main; min-height: 0; }
   .reveal-side .buddy-shelves { grid-area: shelves; }
   .reveal-side .reveal-sub { grid-area: sub; }
-  .reveal-side .actions { grid-area: act; align-self: center; }
+  .reveal-side .actions { grid-area: act; }
   .reveal-side .actions .btn { min-width: 0; width: 100%; }
 }
 /* Before it settles, a tap on the (still hidden) buttons is a skip, not a new round; the
    keyboard can use them from frame 0. */
 .reveal-screen:not(.settled) .reveal-side { pointer-events: none; }
+/* The smallest phones (320 wide): everything still fits across. */
+@media (max-width: 340px) {
+  :root { --eat-scale: .95; }
+  [data-screen="pick"] body { padding-inline: 0; }
+  .pick-card .food-grid { padding: var(--s-1); }
+}

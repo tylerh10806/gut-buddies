@@ -67,7 +67,8 @@ function formHTML(food) {
       </div>
       <div class="admin-field">
         <label for="f-fact">Fun fact (shown when a child taps the food)</label>
-        <textarea id="f-fact" rows="2" placeholder="One fun nutrition fact...">${food ? escapeHTML(food.fact) : ""}</textarea>
+        <textarea id="f-fact" aria-describedby="fact-hint" rows="2" placeholder="One fun nutrition fact...">${food ? escapeHTML(food.fact) : ""}</textarea>
+        <p class="art-hint" id="fact-hint">Short works best: up to about 100 letters.</p>
       </div>
       <div class="admin-field">
         <span class="admin-label" id="art-label">Artwork</span>

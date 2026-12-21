@@ -21,9 +21,8 @@ const MIRRORED = new Set(["muck", "peb", "flare", "nova"]);
  * @param {object} opts
  * @param {Object<string, number>} opts.counts  buddy id -> times earned (0/missing = locked)
  * @param {string|null} [opts.highlightId]  buddy to spotlight (the one just earned)
- * @param {boolean} [opts.revealNew]  animate the highlighted buddy replacing its silhouette
  */
-export function renderBuddyShelves({ counts, highlightId = null, revealNew = false }) {
+export function renderBuddyShelves({ counts, highlightId = null }) {
   const rows = [];
   for (let r = 0; r < SHELVES.length; r++) {
     const shelf = SHELVES[r];
@@ -41,13 +40,8 @@ export function renderBuddyShelves({ counts, highlightId = null, revealNew = fal
           "shelf-slot",
           MIRRORED.has(b.id) ? "mirrored" : "",
           highlight ? "highlight" : "",
-          highlight && revealNew ? "reveal-new" : "",
         ].join(" ");
-        // A newly earned buddy starts as its silhouette, which then gives way to the real one.
-        const art =
-          highlight && revealNew
-            ? buddyImg(b, { locked: true, className: "slot-silhouette" }) + buddyImg(b, { className: "slot-real" })
-            : buddyImg(b, { locked: !unlocked });
+        const art = buddyImg(b, { locked: !unlocked });
         return `
           <div class="${classes}" style="left:${x}%; --foot-gap:${buddyFootGap(b)}">
             ${art}

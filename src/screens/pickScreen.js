@@ -32,11 +32,13 @@ export function renderPickScreen(container, { round, pageIndex, onPick, onNext }
   container.innerHTML = `
     <div class="card pick-card">
       <div class="food-grid" id="food-grid" role="group" aria-label="Foods, page ${pageIndex + 1} of ${CONFIG.PAGES}"></div>
+      <div class="pick-foot">
       <div class="fact-strip" role="status"></div>
       <div class="actions">
         <button class="btn" id="next-btn" ${complete ? "" : "disabled"}>
           ${last ? label("spoon", "Time to eat!") : `<span>Next</span>${ICON.next}`}
         </button>
+      </div>
       </div>
     </div>
   `;
@@ -55,7 +57,7 @@ export function renderPickScreen(container, { round, pageIndex, onPick, onNext }
     strip.innerHTML = food
       ? `${renderFoodArt(food, 48)}<p><strong>${escapeHTML(food.name)}</strong> ${escapeHTML(food.fact || "")}</p>`
       : `<p class="fact-hint">Tap a food to find out what it does.</p>`;
-    const img = strip.querySelector(".food-art");
+    const img = strip.querySelector("img");
     if (img) img.setAttribute("alt", "");
   };
   show(page.find((f) => f.id === lastShown) || null);
