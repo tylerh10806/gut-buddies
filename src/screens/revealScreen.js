@@ -2,7 +2,7 @@ import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { renderBuddyShelves } from "./buddyShelves.js";
 import { buddySrc, buddyFootGap } from "../art/buddyArt.js";
 import { playChime } from "../audio/sounds.js";
-import { label, ms, markStep } from "../ui/kit.js";
+import { label, ms, holdButtons, HOLD_MS } from "../ui/kit.js";
 
 // The end of a round (reveal v3, approved by Tyler): the page turns onto a dimmed stage, a
 // spotlight comes on over the empty plinth, the buddy's grey silhouette peeks up from the
@@ -44,6 +44,8 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
   const peek = scr.querySelector(".reveal-peek");
   const sil = scr.querySelector(".reveal-sil");
   const again = scr.querySelector("#again-btn");
+  // not live until the buddy has been on screen for a moment (set again at settle)
+  holdButtons(scr.querySelectorAll(".actions .btn"), 1e5);
   again.addEventListener("click", onPlayAgain);
   scr.querySelector("#view-btn").addEventListener("click", onViewCollection);
 
@@ -101,7 +103,7 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
   // Settled: focus moves to Play again, so a keyboard player can go straight on.
   const settle = () => {
     if (!scr.isConnected) return;
-    if (!scr.classList.contains("settled")) markStep(); // the buttons are live now: not for the taps before
+    if (!scr.classList.contains("settled")) holdButtons(scr.querySelectorAll(".actions .btn"), HOLD_MS.reveal);
     scr.classList.add("settled");
     if (!scr.contains(document.activeElement)) again.focus({ preventScroll: true });
   };

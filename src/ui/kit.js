@@ -38,7 +38,6 @@ export const token = (name, el = document.documentElement) => getComputedStyle(e
 // away over the new one. Call before a screen renders into #app. Reduced motion: the new
 // screen fades in (--dur-quick) instead.
 export function turnPage(app) {
-  markStep();
   document.querySelectorAll(".page-turn").forEach((l) => l.remove());
   const old = app.firstElementChild;
   if (!old) return;
@@ -60,38 +59,33 @@ export function turnPage(app) {
   setTimeout(() => layer.remove(), ms("--dur-page") + 50);
 }
 
-// One tap does one thing. A child taps a button again and again; when the tap changes the step
-// (a new screen, "Yum yum!" turning into "Skip", the reveal settling), the next taps of that
-// same burst would press whatever is now under the finger. So taps in the same spot within
-// TAP_BURST_MS of each other are one burst, and once the step has changed, the rest of the
-// burst does nothing. A tap somewhere else, or after a short pause, always works at once.
-const TAP_BURST_MS = 700;
-const SAME_SPOT_PX = 80; // about one button
-let stepAt = 0;
-export const markStep = () => (stepAt = performance.now());
+// A press is for the screen the child is looking at. A button that ends a step (Yum yum!, Skip,
+// Play again, My buddies) is held for a moment after it is ready (holdButtons): earlier presses
+// do nothing, so a second thumb, steady tapping or a held Enter can't skip the eating or the
+// reveal. The first press after that works. A key that repeats (held) never presses a button.
+export const HOLD_MS = { eat: 700, skip: 1500, reveal: 1000 };
 
-export function guardTaps() {
-  let last = { t: -Infinity, x: 0, y: 0 };
-  let burstAt = 0;
+export function holdButtons(buttons, delay) {
+  const at = performance.now() + delay;
+  buttons.forEach((b) => (b.dataset.readyAt = at));
+}
+
+export function guardPresses() {
   window.addEventListener(
     "click",
     (e) => {
-      if (!e.isTrusted) return;
-      let { clientX: x, clientY: y } = e;
-      if (e.detail === 0) {
-        // the keyboard (a held Enter repeats): the button is the spot
-        const r = e.target.getBoundingClientRect();
-        x = r.left + r.width / 2;
-        y = r.top + r.height / 2;
-      }
-      const t = e.timeStamp;
-      const again = t - last.t < TAP_BURST_MS && Math.hypot(x - last.x, y - last.y) < SAME_SPOT_PX;
-      if (!again) burstAt = t;
-      last = { t, x, y };
-      if (burstAt < stepAt) {
+      const b = e.isTrusted && e.target.closest && e.target.closest("[data-ready-at]");
+      if (b && performance.now() < Number(b.dataset.readyAt)) {
         e.preventDefault();
         e.stopImmediatePropagation();
       }
+    },
+    true
+  );
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.repeat && e.target.closest && e.target.closest("button")) e.preventDefault();
     },
     true
   );
