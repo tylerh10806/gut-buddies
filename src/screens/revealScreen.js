@@ -31,7 +31,7 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
         </div>
       </div>
       <div class="reveal-side">
-        <p class="reveal-sub">Gut Buddy #${buddy.tier} of ${GUT_BUDDIES.length}</p>
+        <p class="reveal-sub">Gut Buddy #${buddy.tier} of ${GUT_BUDDIES.length}${counts[buddy.id] > 1 ? ` (you have ${counts[buddy.id]})` : ""}</p>
         ${renderBuddyShelves({ counts, highlightId: buddy.id })}
         <div class="actions">
           <button class="btn" id="again-btn">${label("again", "Play again")}</button>
