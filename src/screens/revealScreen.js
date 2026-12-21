@@ -2,7 +2,7 @@ import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { renderBuddyShelves } from "./buddyShelves.js";
 import { buddySrc, buddyFootGap } from "../art/buddyArt.js";
 import { playChime } from "../audio/sounds.js";
-import { label, ms, leftover, showWhenReady, HOLD_MS } from "../ui/kit.js";
+import { label, ms, leftover, showWhenReady, HOLD_MS, MAX_WAIT_MS } from "../ui/kit.js";
 
 // The end of a round (reveal v3, approved by Tyler): the page turns onto a dimmed stage, a
 // spotlight comes on over the empty plinth, the buddy's grey silhouette peeks up from the
@@ -106,7 +106,7 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
     scr.classList.add("settled");
     showWhenReady([...scr.querySelectorAll(".actions .btn")], HOLD_MS.reveal, () => {
       if (!scr.contains(document.activeElement)) again.focus({ preventScroll: true });
-    });
+    }, { maxWait: MAX_WAIT_MS });
   };
   const tSettle = setTimeout(settle, ms("--t-settled", scr) + ms("--dur-page"));
 
