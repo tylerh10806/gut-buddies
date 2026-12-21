@@ -2,7 +2,8 @@ import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { buddyImg, buddyFootGap } from "../art/buddyArt.js";
 
 // Two wall shelves, 5 buddies each in tier order. Unlocked buddies stand on the
-// wood; locked ones are grey silhouettes with a "???" plate.
+// wood; locked ones are grey silhouettes over a blank plate. Plates carry the name only on
+// shelves 800px or wider (CSS, standards/type.md rule 7); no tier numbers.
 //
 // Geometry is measured from the shelf images (percent of the image's width for
 // x, of its height for y): the plank's left/right ends, the line on the top
@@ -50,7 +51,7 @@ export function renderBuddyShelves({ counts, highlightId = null, revealNew = fal
         return `
           <div class="${classes}" style="left:${x}%; --foot-gap:${buddyFootGap(b)}">
             ${art}
-            ${count > 1 ? `<span class="shelf-count" aria-label="earned ${count} times">x${count}</span>` : ""}
+            ${count > 1 ? `<span class="shelf-count"><span aria-hidden="true">x${count}</span><span class="visually-hidden">earned ${count} times</span></span>` : ""}
           </div>`;
       })
       .join("");
@@ -60,10 +61,7 @@ export function renderBuddyShelves({ counts, highlightId = null, revealNew = fal
         const unlocked = (counts[b.id] || 0) > 0;
         const x = left + slotW * (i + 0.5);
         return `
-          <div class="shelf-plate ${unlocked ? "" : "locked"}" style="left:${x}%; top:${shelf.plate}%">
-            <span class="plate-num">#${b.tier}</span>
-            <span class="plate-name">${unlocked ? b.name : "???"}</span>
-          </div>`;
+          <div class="shelf-plate ${unlocked ? "" : "locked"}" style="left:${x}%; top:${shelf.plate}%">${unlocked ? `<span class="plate-name">${b.name}</span>` : ""}</div>`;
       })
       .join("");
 
