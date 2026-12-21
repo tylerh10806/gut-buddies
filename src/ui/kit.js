@@ -65,10 +65,12 @@ export function turnPage(app) {
 //    began on. What is left of it (leftover) doesn't skip the eating or the buddy's hop.
 // 2. Holds: a button that ends a step (Yum yum!, Skip, Play again, My buddies) comes after
 //    HOLD_MS. Until then Yum yum! looks unavailable and the others aren't shown (showWhenReady,
-//    which also waits for a run in their own place to stop). Once shown, every press counts.
+//    which also waits for a run in their own place to stop). Once shown, every press counts. Tapping holds them back
+//    for MAX_WAIT_MS at most.
 // A key that repeats (held) never presses a button.
 export const HOLD_MS = { eat: 700, skip: 1500, reveal: 1000 };
 const RUN_MS = 1200; // a slow tapper (one a second) is still one run
+const MAX_WAIT_MS = 4000; // tapping in their place can hold the buttons back no longer than this
 const SPOT_PX = 24; // a finger's miss around a button
 
 const run = { start: -Infinity, last: -Infinity };
@@ -103,13 +105,14 @@ export const leftover = (step) => run.start < step && performance.now() - run.la
 // `delay` has passed and nobody is tapping where they will be. `shown` runs right after.
 export function showWhenReady(buttons, delay, shown) {
   const at = performance.now() + delay;
+  const latest = performance.now() + MAX_WAIT_MS;
   const check = () => {
     if (!buttons[0].isConnected) return;
     const spots = buttons.map((b) => b.getBoundingClientRect());
     const near = (p) =>
       p.x === undefined ||
       spots.some((r) => p.x > r.left - SPOT_PX && p.x < r.right + SPOT_PX && p.y > r.top - SPOT_PX && p.y < r.bottom + SPOT_PX);
-    const wait = Math.max(at, ...recent.filter(near).map((p) => p.t + RUN_MS)) - performance.now();
+    const wait = Math.min(latest, Math.max(at, ...recent.filter(near).map((p) => p.t + RUN_MS))) - performance.now();
     if (wait > 0) return setTimeout(check, Math.ceil(wait));
     buttons.forEach((b) => (b.hidden = false));
     shown();
