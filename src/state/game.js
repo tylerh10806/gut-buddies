@@ -113,9 +113,11 @@ function merge(base, extra) {
   return out;
 }
 
+// store is a function because a browser that blocks site data throws on the word localStorage
+// itself, so even naming it has to happen inside the try.
 function readKept(store) {
   try {
-    return clean(store.getItem(COLLECTION_KEY));
+    return clean(store().getItem(COLLECTION_KEY));
   } catch {
     return [];
   }
@@ -123,11 +125,11 @@ function readKept(store) {
 
 // Every call reads storage again, so a buddy another tab saved is never written over.
 export function loadCollection() {
-  let list = readKept(localStorage);
-  const old = readKept(sessionStorage);
+  const old = readKept(() => sessionStorage);
+  let list = merge(readKept(() => localStorage), old);
+  if (pageOnly) list = merge(list, pageOnly); // before any save, which replaces pageOnly
   if (old.length) {
     // From before the move: carry it over once. It stays in sessionStorage until the new copy is written.
-    list = merge(list, old);
     if (save(list)) {
       try {
         sessionStorage.removeItem(COLLECTION_KEY);
@@ -136,7 +138,6 @@ export function loadCollection() {
       }
     }
   }
-  if (pageOnly) list = merge(list, pageOnly);
   return list;
 }
 

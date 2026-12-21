@@ -274,7 +274,7 @@ function bindFormEvents(food) {
     }
     editingId = null;
     pendingArt = null;
-    draft = null; // saved
+    if (draft && draft.key === (food ? food.id : "new")) draft = null; // saved; another food's kept text stays
     render();
   });
 
