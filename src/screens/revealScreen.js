@@ -14,6 +14,7 @@ import { label, ms, leftover, showWhenReady, HOLD_MS, MAX_WAIT_MS } from "../ui/
 export function renderRevealScreen(container, { buddy, collection, isNew, onPlayAgain, onViewCollection }) {
   const counts = {};
   collection.forEach((c) => (counts[c.id] = (counts[c.id] || 0) + 1));
+  const owned = GUT_BUDDIES.filter((b) => counts[b.id]).length;
 
   container.innerHTML = `
     <div class="card reveal-screen${isNew ? "" : " repeat"}" style="--foot-gap:${buddyFootGap(buddy).toFixed(3)}">
@@ -31,7 +32,7 @@ export function renderRevealScreen(container, { buddy, collection, isNew, onPlay
         </div>
       </div>
       <div class="reveal-side">
-        <p class="reveal-sub">Gut Buddy #${buddy.tier} of ${GUT_BUDDIES.length}${counts[buddy.id] > 1 ? `<span class="sub-count"> (you have ${counts[buddy.id]})</span>` : ""}</p>
+        <p class="reveal-sub">${owned === GUT_BUDDIES.length ? `You have all ${owned} buddies!` : `You have ${owned} of ${GUT_BUDDIES.length} buddies`}${counts[buddy.id] > 1 ? `<span class="sub-count"> (${counts[buddy.id]} of this one)</span>` : ""}</p>
         ${renderBuddyShelves({ counts, highlightId: buddy.id })}
         <div class="actions">
           <button class="btn keep-place" id="again-btn" hidden>${label("again", "Play again")}</button>

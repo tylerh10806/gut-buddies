@@ -32,6 +32,8 @@
   --btn-h: 76px; --lip: 6px; --icon: 28px;
   --slot-size: 32px; --sticker: 40px; --fact-lines: 3; --fact-h: calc(var(--fact-lines) * 20px + 2 * var(--s-2) + 6px); /* room for the longest facts: their lines, padding and border */ --eat-scale: 1.2;
   --pad: var(--s-3); --pad-b: var(--s-5); /* page padding, bottom apart (buttons.md rule 6): --s-2 landscape phone, --s-6 desktop */
+  /* the phone's own edges: the notch or island (left and right when it lies down), the home bar */
+  --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
   --buddy: 200px; /* the reveal buddy: 180 at 360, 160 landscape phone, 300 desktop */
 
   /* motion.md (springs from tools/spring.py, each at its own duration) */
@@ -71,7 +73,7 @@ body {
   justify-content: center;
   align-items: flex-start;
   align-items: safe center; /* centred, but never cut off at the top when taller than the screen */
-  padding: var(--pad) var(--pad) calc(var(--pad-b) + env(safe-area-inset-bottom));
+  padding: calc(var(--pad) + var(--safe-t)) calc(var(--pad) + var(--safe-r)) calc(var(--pad-b) + var(--safe-b)) calc(var(--pad) + var(--safe-l));
 }
 strong { font-weight: 700; }
 #app { width: 100%; max-width: 1200px; }
@@ -296,14 +298,14 @@ p { margin: 0; }
   --t-named: calc(var(--t-burst) + var(--spring-wobble-dur));                                /* 2261 */
   --t-settled: calc(var(--t-named) + var(--dur-page));                                       /* 2661, done 3061 */
   display: flex; flex-direction: column; align-items: center; gap: var(--s-3); text-align: center;
-  min-height: calc(100dvh - var(--pad) - var(--pad-b) - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - var(--pad) - var(--safe-t) - var(--pad-b) - var(--safe-b));
   overflow: clip; overflow-clip-margin: var(--pad); /* the buddy waiting below the edge adds no scroll */
 }
 .reveal-screen.repeat { --t-jump: calc(var(--t-build) + var(--dur-move) + var(--dur-quick)); } /* no peek, no beat */
 /* The heading on top, the stage at the bottom of a block sized so the stage's centre sits at
    --stage-y: pure CSS from fixed sizes, so it is placed before the light and never reflows. */
 .reveal-main { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--s-5);
-  min-height: calc(var(--stage-y) + var(--group-h) / 2 - var(--pad)); }
+  min-height: calc(var(--stage-y) + var(--group-h) / 2 - var(--pad) - var(--safe-t)); }
 .reveal-main .plate.heading { position: relative; z-index: 45; }
 .reveal-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
 .reveal-hop { position: relative; z-index: 45; width: var(--buddy); height: var(--buddy);
@@ -327,7 +329,7 @@ p { margin: 0; }
 .reveal-sub { font-weight: 700; color: var(--muted); }
 /* Shelves as wide as the height left under the stage allows (2 rows, about .63 of the width
    tall), never wider than 560px: Play again stays on screen on a phone. */
-.reveal-side .buddy-shelves { width: min(560px, 100%, calc((100dvh - var(--stage-y) - var(--group-h) / 2 - var(--pad-b) - env(safe-area-inset-bottom)
+.reveal-side .buddy-shelves { width: min(560px, 100%, calc((100dvh - var(--stage-y) - var(--group-h) / 2 - var(--pad-b) - var(--safe-b)
   - 1.3 * var(--fs-1) - 4 * var(--s-3) - var(--s-4) - 2 * var(--btn-h) - var(--lip)) / .63)); }
 .reveal-side .actions { flex-direction: column; }
 .reveal-side .actions .btn { min-width: 240px; }
@@ -453,7 +455,7 @@ p { margin: 0; }
 /* Upright phones and tablets: the fact and Next stay at the bottom of the screen when the
    cloth is taller than it (short phones, a parent's long fact); the foods scroll under them. */
 @media (orientation: portrait), (max-width: 599px) {
-  .pick-foot { position: sticky; z-index: 5; bottom: calc(var(--pad-b) + env(safe-area-inset-bottom)); background: var(--cream); border-radius: var(--r-sec);
+  .pick-foot { position: sticky; z-index: 5; bottom: calc(var(--pad-b) + var(--safe-b)); background: var(--cream); border-radius: var(--r-sec);
     box-shadow: 0 0 0 var(--s-2) var(--cream), 0 var(--s-5) 0 var(--s-2) var(--cream); }
 }
 /* Upright phone with the browser's bars showing (390 x 664 on an iPhone): the lunchbox lies
@@ -473,14 +475,14 @@ p { margin: 0; }
   .pick-foot { padding-inline: var(--s-3); box-shadow: none; }
 }
 /* The reveal there: no room for readable shelves over the buttons, so they come after them. */
-@media (max-width: 599px) and (max-height: 799px) {
+@media (max-width: 599px) and (max-height: 839px) { /* 812: a 402 x 874 iPhone from the home screen, under its status bar */
   .reveal-side .actions { order: -1; }
   .reveal-side .reveal-sub { order: -2; }
   .reveal-side .buddy-shelves { width: 100%; }
 }
 /* Taller phones: small shelves over the buttons. The x2 badge would cover the buddy there, so the
    line under the plinth says it. */
-@media (max-width: 599px) and (min-height: 800px) {
+@media (max-width: 599px) and (min-height: 840px) {
   .sub-count { display: inline; }
   .reveal-side .shelf-count { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
@@ -498,6 +500,7 @@ p { margin: 0; }
   .title-buddies .buddy-img.big { width: 112px; height: 112px; margin-bottom: calc(var(--foot-gap) * -112px); }
   .onboarding .actions { flex-wrap: wrap-reverse; } /* Let's play! above Back when they don't fit side by side */
 }
+@media (min-width: 371px) and (max-width: 383px) { .title-buddies { gap: 0; padding: 0; } } /* 375 wide: the title's shelf fits across */
 /* Landscape phone: the lunchbox and plate left, the cloth in the middle, fact and Next right;
    the kid left of his heading and button; the reveal's stage left of its shelves. Fits 390 tall. */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -530,6 +533,18 @@ p { margin: 0; }
   .onboard-head { align-items: flex-start; }
   .onboard-body { grid-row: 1 / 4; grid-column: 2; min-height: 0; }
   .onboarding .actions { justify-content: flex-start; }
+}
+/* Landscape phones up to 920 wide: the notch takes about 100px, so the gaps, the heading and the
+   button's padding give way to "Time to eat!" (one line from 844 wide, two below). */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 920px) {
+  .game-layout { gap: var(--s-2); }
+  .pick-card { column-gap: var(--s-2); }
+  .pick-foot .btn { padding: 0 var(--s-3); }
+  .hud .plate { font-size: var(--fs-1); padding: var(--s-2); }
+  .pick-card .fact-strip .food-art { display: none; } /* the picked food is ticked on the cloth */
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) { /* 667 wide: the smallest */
+  .reveal-side .actions .btn { padding: 0 var(--s-3); } /* one line, and the focus ring isn't cut */
 }
 /* Desktop and wide: a table. Wood edge to edge; each screen is a sheet of paper on it, the pick
    page is the cloth itself with the lunchbox at its left. Max 1200px of content. */
