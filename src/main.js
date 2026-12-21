@@ -5,6 +5,10 @@ import { renderRevealScreen } from "./screens/revealScreen.js";
 import { renderCollectionScreen } from "./screens/collectionScreen.js";
 import { renderOnboarding } from "./screens/onboardingScreen.js";
 import { renderPickTray } from "./screens/pickTray.js";
+import { renderNotEnoughFoods } from "./screens/notEnoughScreen.js";
+import { resetPickScreen } from "./screens/pickScreen.js";
+import { turnPage } from "./ui/kit.js";
+import { getFoods } from "./data/foodStore.js";
 import {
   createRound,
   pickOnPage,
@@ -25,14 +29,15 @@ const app = document.getElementById("app");
 let round = null;
 let pageIndex = 0;
 
-// Wraps a round screen with the permanent picks tray on the left and
-// returns the content panel the screen should render into.
+// Wraps a pick page with the lunchbox (the round's progress) and the page's heading, and
+// returns the content panel the page renders into. The eat and reveal screens have no
+// lunchbox: the foods are on the table there (plan 4, "All three").
 function renderRoundShell(picks) {
   app.innerHTML = `
     <div class="game-layout">
-      <div class="card tray-card">
-        <h3>Your Picks</h3>
-        ${renderPickTray(picks)}
+      <div class="tray-card">
+        ${renderPickTray(picks, pageIndex)}
+        <div class="hud"></div>
       </div>
       <div id="content-panel"></div>
     </div>
@@ -40,8 +45,15 @@ function renderRoundShell(picks) {
   return document.getElementById("content-panel");
 }
 
+// A fresh screen in #app, turning the old one away like a page (ui/kit.js).
+function screen(name) {
+  turnPage(app);
+  document.documentElement.dataset.screen = name;
+  return app;
+}
+
 function goTitle() {
-  renderTitle(app, {
+  renderTitle(screen("title"), {
     onStart: startRound,
     onViewCollection: goCollection,
     onHowToPlay: () => goOnboarding(goTitle),
@@ -60,6 +72,7 @@ function startRound() {
 }
 
 function goOnboarding(onDone) {
+  screen("onboarding");
   renderOnboarding(app, {
     onFinish: () => {
       markOnboardingSeen();
@@ -72,9 +85,17 @@ function goOnboarding(onDone) {
   });
 }
 
+// A catalog the parent trimmed under 6 foods can't finish a round (game.js: 3 pages x 2
+// picks, picked foods excluded later): say so kindly instead of a dead page.
 function beginRound() {
+  if (getFoods().length < CONFIG.PAGES * CONFIG.PICKS_PER_PAGE) {
+    renderNotEnoughFoods(screen("title"), { count: getFoods().length, onBack: goTitle });
+    return;
+  }
   round = createRound();
   pageIndex = 0;
+  resetPickScreen();
+  screen("pick");
   goPick();
 }
 
@@ -92,6 +113,7 @@ function goPick() {
       if (pageIndex < CONFIG.PAGES - 1) {
         pageIndex += 1;
         ensurePageBuilt(round, pageIndex);
+        turnPage(app);
         goPick();
       } else if (isRoundComplete(round)) {
         goMouth();
@@ -101,8 +123,7 @@ function goPick() {
 }
 
 function goMouth() {
-  const panel = renderRoundShell(allPicks(round));
-  renderMouthScreen(panel, {
+  renderMouthScreen(screen("mouth"), {
     round,
     onChewDone: goReveal,
   });
@@ -112,8 +133,7 @@ function goReveal() {
   const buddy = resolveBuddy(round);
   const isNew = !loadCollection().some((c) => c.id === buddy.id);
   const collection = addToCollection(buddy);
-  const panel = renderRoundShell(allPicks(round));
-  renderRevealScreen(panel, {
+  renderRevealScreen(screen("reveal"), {
     buddy,
     collection,
     isNew,
@@ -123,7 +143,7 @@ function goReveal() {
 }
 
 function goCollection() {
-  renderCollectionScreen(app, {
+  renderCollectionScreen(screen("collection"), {
     collection: loadCollection(),
     onBack: goTitle,
     onPlay: startRound,
