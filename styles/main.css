@@ -409,6 +409,7 @@ p { margin: 0; }
   box-shadow: 0 2px 0 rgba(60, 35, 10, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
   font-family: var(--head); font-size: var(--fs-1); font-weight: 700; line-height: 1.2; text-align: center; }
 .shelf-plate .plate-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container (min-width: 500px) { .shelf-count { top: 8%; right: 4%; } } /* big buddies: beside the head */
 @container (max-width: 260px) { /* the reveal's phone shelves: the badge would cover the buddy; the line above says it */
   .shelf-count { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
@@ -436,6 +437,7 @@ p { margin: 0; }
 @media (max-width: 370px) {
   :root { --eat-scale: 1.1; --buddy: 180px; --sticker: 32px; --slot-size: 28px; --fact-lines: 4; }
   .game-layout, .pick-card { gap: var(--s-2); }
+  .onboarding .actions { flex-wrap: wrap-reverse; } /* Let's play! above Back when they don't fit side by side */
 }
 /* Landscape phone: the lunchbox and plate left, the cloth in the middle, fact and Next right;
    the kid left of his heading and button; the reveal's stage left of its shelves. Fits 390 tall. */
@@ -455,7 +457,8 @@ p { margin: 0; }
   .mouth-scene .plate { align-self: end; }
   .mouth-scene .actions { align-self: start; margin: 0; }
   .title-screen { display: grid; grid-template-columns: auto auto; column-gap: var(--s-6); row-gap: var(--s-3); align-items: center; justify-content: center; }
-  .title-screen .title-plate { grid-column: 1; }
+  .title-screen .title-plate { grid-column: 1; justify-self: center; }
+  .parent-link { justify-self: center; }
   .title-buddies { grid-column: 1; }
   .title-screen .lede { grid-column: 1; margin-top: var(--s-5); }
   .title-screen .actions { grid-column: 2; grid-row: 1 / 5; }
@@ -491,7 +494,8 @@ p { margin: 0; }
   .mouth-scene .lede { font-size: var(--fs-2); }
   .mouth-scene .actions { align-self: start; }
   .reveal-side .buddy-shelves { width: 100%; }
-  .collection-screen { width: 100%; }
+  .collection-screen { width: 100%; padding-block: var(--s-5); gap: var(--s-3); }
+  .collection-screen .buddy-shelves { width: min(100%, 820px); } /* names from 800px (type.md rule 7), and it fits 900 tall */
   .onboard-body { max-width: 640px; }
 }
 /* Landscape phone and desktop: the stage in the middle of the screen (Tyler: nearer the centre),
