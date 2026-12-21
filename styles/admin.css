@@ -44,6 +44,7 @@
 .admin-field :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 .admin-error { font-weight: 700; color: var(--tomato); }
 .admin-error:empty { display: none; }
+.admin-row-error { margin-top: var(--s-2); }
 
 .art-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .art-tab { min-height: 44px; padding: 0 var(--s-4); font-family: var(--text); font-size: 16px; font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--muted); border-radius: var(--r-pill); cursor: pointer; }

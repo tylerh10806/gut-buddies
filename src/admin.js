@@ -18,11 +18,14 @@ const app = document.getElementById("admin-app");
 
 let editingId = null; // null = form closed, "new" = adding, else food.id being edited
 let pendingArt = null; // art object staged from the open form (before Save)
+// What was typed when a save failed, kept (until it is saved, or the page closes) so Cancel,
+// deleting a food and coming back does not lose it. key is the food's id, or "new".
+let draft = null;
 
 // Said when the browser refuses a write (its storage is full or blocked). Nothing was changed.
 const SAY = {
   save: {
-    full: "Could not save. This browser has no room left. Delete a food that has its own picture, then try again.",
+    full: "Could not save. This browser has no room left. Press Cancel, delete a food that has its own picture, then come back and press Save. What you typed will still be here.",
     blocked: "Could not save. This browser is not letting the page save, so the change was not kept. Leave private browsing or allow site data for this page, then try again.",
   },
   change: {
@@ -86,25 +89,38 @@ function shapeOptionsHTML(selectedShape) {
 // An edited food's own stored picture, kept unless a new one is chosen.
 const keptPicture = (food) => !!(food && food.art && food.art.type === "image");
 
+// Said above the resize note: which picture the preview is showing, and what happens to it.
+function hintNote(food) {
+  if (pendingArt && pendingArt.type === "image") return "The picture shown below is the new one. It is saved when you press Save. ";
+  if (keptPicture(food)) return "The picture shown below is the current one, and it stays unless you choose a new file. ";
+  return "";
+}
+
 function formHTML(food) {
   const isNew = !food;
+  const d = draft && draft.key === (food ? food.id : "new") ? draft : null; // a failed save's text, put back
   const art = pendingArt || (food && food.art) || { type: "shape", shape: "roundFruit", color: "#e0523f" };
-  const isImage = art.type === "image";
+  const isImage = d ? d.tab === "image" : art.type === "image";
+  const name = d ? d.name : food ? food.name : "";
+  const value = d ? d.value : food ? food.value : 5;
+  const fact = d ? d.fact : food ? food.fact : "";
+  const shape = d ? d.shape : art.shape;
+  const color = d ? d.color : art.type === "shape" ? art.color : "#e0523f";
 
   return `
     <div class="card admin-form-card">
       <h2>${isNew ? "Add a New Food" : "Edit Food"}</h2>
       <div class="admin-field">
         <label for="f-name">Name</label>
-        <input id="f-name" type="text" value="${food ? escapeAttr(food.name) : ""}" placeholder="e.g. Mango" />
+        <input id="f-name" type="text" value="${escapeAttr(name)}" placeholder="e.g. Mango" />
       </div>
       <div class="admin-field">
-        <label for="f-value">Nutrition value (1 = junk, 10 = super healthy): <span id="f-value-out">${food ? food.value : 5}</span></label>
-        <input id="f-value" type="range" min="1" max="10" value="${food ? food.value : 5}" />
+        <label for="f-value">Nutrition value (1 = junk, 10 = super healthy): <span id="f-value-out">${value}</span></label>
+        <input id="f-value" type="range" min="1" max="10" value="${value}" />
       </div>
       <div class="admin-field">
         <label for="f-fact">Fun fact (shown when a child taps the food)</label>
-        <textarea id="f-fact" aria-describedby="fact-hint" rows="2" placeholder="One fun nutrition fact...">${food ? escapeHTML(food.fact) : ""}</textarea>
+        <textarea id="f-fact" aria-describedby="fact-hint" rows="2" placeholder="One fun nutrition fact...">${escapeHTML(fact)}</textarea>
         <p class="art-hint" id="fact-hint">Short works best: up to about 100 letters.</p>
       </div>
       <div class="admin-field">
@@ -114,12 +130,12 @@ function formHTML(food) {
           <button type="button" class="art-tab ${isImage ? "active" : ""}" aria-pressed="${isImage}" data-tab="image">Upload my own picture</button>
         </div>
         <div id="art-shape-panel" class="art-panel" ${isImage ? "hidden" : ""}>
-          <select id="f-shape" aria-label="Cartoon shape">${shapeOptionsHTML(art.shape)}</select>
-          <input id="f-color" type="color" aria-label="Shape color" value="${art.type === "shape" ? art.color : "#e0523f"}" />
+          <select id="f-shape" aria-label="Cartoon shape">${shapeOptionsHTML(shape)}</select>
+          <input id="f-color" type="color" aria-label="Shape color" value="${color}" />
         </div>
         <div id="art-image-panel" class="art-panel" ${isImage ? "" : "hidden"}>
           <input id="f-image" type="file" accept="image/*" aria-label="Choose a picture" aria-describedby="art-hint" />
-          <p class="art-hint" id="art-hint">${keptPicture(food) ? "The picture shown below is the current one, and it stays unless you choose a new file. " : ""}Picture is automatically resized to fit a square.</p>
+          <p class="art-hint" id="art-hint"><span id="art-hint-note">${hintNote(food)}</span>Picture is automatically resized to fit a square.</p>
         </div>
         <div class="art-preview" id="art-preview"></div>
       </div>
@@ -161,6 +177,8 @@ function updateArtPreview() {
   // Pass the id so a built-in food previews as its photo sticker while its
   // default shape and color are kept, exactly as the game will show it.
   const kept = art.type === "image" && art !== pendingArt;
+  const note = document.getElementById("art-hint-note");
+  if (note) note.textContent = hintNote(getFoods().find((f) => f.id === editingId));
   preview.innerHTML = renderFoodArt({ id: editingId, name: kept ? "Current picture" : "preview", art }, 90);
 }
 
@@ -208,6 +226,7 @@ function bindFormEvents(food) {
     if (field) field.focus();
   };
 
+  // Cancel leaves a failed save's text in `draft`; a form that never failed has none to keep.
   document.getElementById("cancel-btn").addEventListener("click", () => {
     editingId = null;
     pendingArt = null;
@@ -238,6 +257,16 @@ function bindFormEvents(food) {
         addFood({ id, name, value, fact, art });
       }
     } catch (err) {
+      draft = {
+        key: food ? food.id : "new",
+        name: document.getElementById("f-name").value,
+        value: document.getElementById("f-value").value,
+        fact: document.getElementById("f-fact").value,
+        tab: document.querySelector(".art-tab.active")?.dataset.tab,
+        shape: document.getElementById("f-shape").value,
+        color: document.getElementById("f-color").value,
+        art: pendingArt,
+      };
       say(document.getElementById("form-error"), SAY.save[whyFailed(err)]);
       // Keep Save and the message together on a small screen.
       document.querySelector(".admin-form-card").scrollIntoView({ block: "end" });
@@ -245,6 +274,7 @@ function bindFormEvents(food) {
     }
     editingId = null;
     pendingArt = null;
+    draft = null; // saved
     render();
   });
 
@@ -313,7 +343,7 @@ function render() {
 
   document.getElementById("add-btn").addEventListener("click", () => {
     editingId = "new";
-    pendingArt = null;
+    pendingArt = draft && draft.key === "new" ? draft.art : null;
     render();
   });
 
@@ -331,7 +361,7 @@ function render() {
   app.querySelectorAll("[data-edit]").forEach((btn) => {
     btn.addEventListener("click", () => {
       editingId = btn.dataset.edit;
-      pendingArt = null;
+      pendingArt = draft && draft.key === editingId ? draft.art : null;
       render();
     });
   });
@@ -350,6 +380,7 @@ function render() {
           row.scrollIntoView({ block: "nearest" });
           return;
         }
+        if (draft && draft.key === food.id) draft = null; // its form is gone
         render();
       }
     });
