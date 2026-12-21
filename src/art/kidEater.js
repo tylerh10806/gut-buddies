@@ -57,10 +57,17 @@ export function fitScale(b, box) {
   return Math.min(s, (1.1 * box.w) / b.w, (1.1 * box.h) / b.h);
 }
 
-// Where food j of n waits in the row above the kid, and its scale.
+// The table in front of the kid (box px): its top edge crosses his shorts, below his palms
+// (y 158) and the tee-masked tummy glow (y 168, r 34), so neither is ever covered.
+export const TABLE_Y = 212;
+
+// Where food j of n waits on the table in front of the kid, and its scale: same spacing and
+// size as before, each sticker's bottom sunk 2px into the table top (UI studio, Tyler's
+// "the food should be out on the table").
 export function rowSpot(j, n, b) {
   const gap = Math.min(50, 280 / Math.max(n, 1));
-  return { x: 100 + (j - (n - 1) / 2) * gap, y: -95, s: Math.min(40 / b.w, 40 / b.h) };
+  const s = Math.min(40 / b.w, 40 / b.h);
+  return { x: 100 + (j - (n - 1) / 2) * gap, y: TABLE_Y + 2 - (b.h * s) / 2, s };
 }
 
 const easeIO = (u) => u * u * (3 - 2 * u);
@@ -85,8 +92,8 @@ function* foodStates(j, b, first, row, fps) {
     : { hop: 0.2, lift: 0.24, inn: 0.14, close: 0.22 };
   const st = (frame, x, y, s, extra) => ({ frame, food: j, x, y, s, ...extra });
 
-  // Hop: down the side of his head, away from his face, into his palms.
-  const p = [[row.x, row.y], [215, row.y - 10], [235, cy - 5], [cx, cy]];
+  // Hop: up off the table, then down into his palms from above. Lifted, never thrown.
+  const p = [[row.x, row.y], [row.x, row.y - 50], [cx + (row.x - cx) * 0.3, cy - 30], [cx, cy]];
   let n = Math.round(T.hop * fps);
   for (let i = 0; i < n; i++) {
     const u = (i + 1) / n;

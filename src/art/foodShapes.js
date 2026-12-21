@@ -103,7 +103,7 @@ const builders = {
 
 export function foodSVG(shape, color, size = 96) {
   const inner = (builders[shape] || builders.blob)(color);
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  return `<svg class="food-art food-shape" viewBox="0 0 100 100" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 }
 
 export const SHAPE_LIST = Object.keys(builders);
@@ -134,7 +134,7 @@ export function renderFoodArt(food, size = 96) {
     return `<img class="food-art food-photo" src="${photo}" width="${size}" height="${size}" alt="${alt}" draggable="false" />`;
   }
   if (art && art.type === "image" && art.src) {
-    return `<span class="food-art food-upload" style="width:${size}px;height:${size}px"><img src="${art.src}" alt="${alt}" draggable="false" /></span>`;
+    return `<span class="food-art food-upload" style="--art:${size}px"><img src="${art.src}" alt="${alt}" draggable="false" /></span>`;
   }
   if (art && art.type === "shape") {
     return foodSVG(art.shape, art.color, size);

@@ -1,130 +1,62 @@
-.admin-body {
-  align-items: flex-start;
-  padding: 32px 16px;
-}
+/* The grown-ups' food list (admin.html): the game's colours, type and spacing (main.css tokens)
+   on a plain page. Controls are 44px (standards/buttons.md rule 7). */
+.admin-body { display: block; padding: var(--s-5) var(--s-4) var(--s-6); background: var(--paper); }
+.admin-body { display: flex; justify-content: center; align-items: flex-start; }
+#admin-app { width: 100%; max-width: 720px; }
+.admin-wrap { display: flex; flex-direction: column; gap: var(--s-4); }
 
-.admin-wrap {
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-}
+.admin-body .btn { height: auto; min-height: 44px; padding: var(--s-2) var(--s-4); font-size: var(--fs-1); --lip: 4px; }
+.admin-body .btn.small { font-size: 16px; }
+.btn.danger { background: none; color: var(--tomato); box-shadow: inset 0 0 0 2px var(--tomato); }
+.btn.danger:active:not(:disabled) { transform: none; background: var(--tomato); color: #fff; box-shadow: none; }
 
-.admin-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  color: #2c2c3a;
-  margin-bottom: 4px;
-}
-.admin-header h1 { color: #6f4fc4; }
-.admin-header p { margin: 4px 0 0; color: #555; }
+.admin-header { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); }
+.admin-header h1 { font-size: var(--fs-3); }
+.admin-header p { margin-top: var(--s-1); color: var(--muted); }
+.admin-count { font-weight: 700; }
+.admin-warning { padding: var(--s-3) var(--s-4); border: 2px solid var(--sunny-lip); border-radius: var(--r-sec); background: #fff; font-weight: 700; }
 
-.admin-count { font-weight: 700; color: #555; margin: 8px 0 4px; }
-.admin-warning {
-  background: #fff3cd;
-  border: 2px solid #ffe08a;
-  color: #7a5c00;
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin: 8px 0 16px;
-}
+.admin-list-card { display: flex; flex-direction: column; gap: var(--s-4); }
+.admin-list-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); }
+.admin-list { display: flex; flex-direction: column; gap: var(--s-3); }
 
-.admin-list-card { padding: 20px; }
-.admin-list-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
+/* Phone: picture and words on top, the value and buttons under them. Wide: one line. */
+.admin-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "art info info" "value value actions"; align-items: center;
+  gap: var(--s-2) var(--s-3); padding: var(--s-3); background: #fff; border: 2px solid var(--brass); border-radius: var(--r-sec); }
+.admin-row-art { grid-area: art; width: 64px; height: 64px; }
+.admin-row-art .food-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.admin-row-info { grid-area: info; }
+.admin-row-name { font-family: var(--head); font-weight: 700; overflow-wrap: anywhere; }
+.admin-row-fact { font-size: 16px; color: var(--muted); overflow-wrap: anywhere; }
+.admin-row-value { grid-area: value; justify-self: start; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--cream); font-weight: 700; }
+.admin-row-actions { grid-area: actions; display: flex; gap: var(--s-2); }
 
-.admin-list { display: flex; flex-direction: column; gap: 10px; }
-
-.admin-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: #f8f9ff;
-  border: 2px solid #e8eaff;
-  border-radius: 14px;
-  padding: 10px 14px;
-}
-.admin-row-art {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.admin-row-art svg, .admin-row-art .food-art { width: 100%; height: 100%; }
-.admin-row-info { flex: 1; min-width: 0; }
-.admin-row-name { font-weight: 700; }
-.admin-row-fact { font-size: 0.85rem; color: #777; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-row-value {
-  flex: 0 0 auto;
-  font-weight: 700;
-  color: #6f4fc4;
-  background: #eee5ff;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
-.admin-row-actions { display: flex; gap: 6px; flex: 0 0 auto; }
-
-.btn.small { padding: 8px 16px; font-size: 0.85rem; box-shadow: 0 4px 0 #c94f8f; }
-.btn.small.danger { background: #e74c3c; box-shadow: 0 4px 0 #a5372a; }
-
-.admin-form-card { padding: 24px; }
-.admin-field { margin-bottom: 18px; }
-.admin-field label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; color: #444; }
-.admin-field input[type="text"],
-.admin-field textarea,
-.admin-field select {
-  width: 100%;
-  font-family: inherit;
-  font-size: 1rem;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 2px solid #dfe4ff;
-}
-.admin-field input[type="range"] { width: 100%; }
+.admin-form-card { display: flex; flex-direction: column; gap: var(--s-5); padding: var(--s-4); background: #fff; border: 2px solid var(--brass); border-radius: var(--r-sec); }
+.admin-form-card h2 { font-size: var(--fs-2); }
+.admin-field { display: flex; flex-direction: column; gap: var(--s-2); }
+.admin-field label, .admin-label { font-weight: 700; }
+.admin-field input[type="text"], .admin-field textarea, .admin-field select { width: 100%; min-height: 44px; padding: var(--s-2) var(--s-3);
+  font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--muted); border-radius: var(--r-plate); }
+.admin-field input[type="range"] { font: inherit; width: 100%; height: 44px; margin: 0; accent-color: var(--tomato); }
+.admin-field input[type="file"] { width: 100%; min-height: 44px; font: inherit; font-size: 16px; }
+.admin-field input[type="file"]::file-selector-button { min-height: 44px; margin-right: var(--s-3); padding: 0 var(--s-4); border: 2px solid var(--muted); border-radius: var(--r-pill); background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .admin-field textarea { resize: vertical; }
+.admin-field :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.admin-error { font-weight: 700; color: var(--tomato); }
+.admin-error:empty { display: none; }
 
-.art-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-.art-tab {
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 2px solid #dfe4ff;
-  background: #fff;
-  cursor: pointer;
-  color: #666;
-}
-.art-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
-
-.art-panel { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.art-tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.art-tab { min-height: 44px; padding: 0 var(--s-4); font-family: var(--text); font-size: 16px; font-weight: 700; color: var(--ink); background: #fff; border: 2px solid var(--muted); border-radius: var(--r-pill); cursor: pointer; }
+.art-tab.active { color: var(--brass-ink); background: var(--brass); border-color: var(--brass-ink); }
+.art-panel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.art-panel[hidden] { display: none; }
 .art-panel select { flex: 1; }
-.art-panel input[type="color"] { width: 50px; height: 42px; border: 2px solid #dfe4ff; border-radius: 10px; padding: 2px; }
-.art-hint { font-size: 0.8rem; color: #888; margin: 4px 0 0; }
+.art-panel input[type="color"] { font: inherit; width: 64px; height: 44px; padding: 0; border: 2px solid var(--muted); border-radius: var(--r-plate); background: #fff; }
+.art-hint { font-size: 16px; color: var(--muted); }
+.art-preview { width: 96px; height: 96px; display: grid; place-items: center; background: var(--cream); border: 2px dashed var(--muted); border-radius: var(--r-sec); }
 
-.art-preview {
-  width: 90px;
-  height: 90px;
-  border-radius: 14px;
-  background: #f4f6ff;
-  border: 3px dashed #dfe4ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@media (max-width: 640px) {
-  .admin-header { flex-direction: column; }
-  .admin-row { flex-wrap: wrap; }
+@media (min-width: 640px) {
+  .admin-header { flex-direction: row; justify-content: space-between; }
+  .admin-header .btn { flex: none; }
+  .admin-row { grid-template-columns: 64px minmax(0, 1fr) auto auto; grid-template-areas: "art info value actions"; }
 }

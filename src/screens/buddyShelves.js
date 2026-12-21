@@ -2,7 +2,8 @@ import { GUT_BUDDIES } from "../data/gutBuddies.js";
 import { buddyImg, buddyFootGap } from "../art/buddyArt.js";
 
 // Two wall shelves, 5 buddies each in tier order. Unlocked buddies stand on the
-// wood; locked ones are grey silhouettes with a "???" plate.
+// wood; locked ones are grey silhouettes over a blank plate. Plates carry the name only on
+// shelves 800px or wider (CSS, standards/type.md rule 7); no tier numbers.
 //
 // Geometry is measured from the shelf images (percent of the image's width for
 // x, of its height for y): the plank's left/right ends, the line on the top
@@ -20,9 +21,8 @@ const MIRRORED = new Set(["muck", "peb", "flare", "nova"]);
  * @param {object} opts
  * @param {Object<string, number>} opts.counts  buddy id -> times earned (0/missing = locked)
  * @param {string|null} [opts.highlightId]  buddy to spotlight (the one just earned)
- * @param {boolean} [opts.revealNew]  animate the highlighted buddy replacing its silhouette
  */
-export function renderBuddyShelves({ counts, highlightId = null, revealNew = false }) {
+export function renderBuddyShelves({ counts, highlightId = null }) {
   const rows = [];
   for (let r = 0; r < SHELVES.length; r++) {
     const shelf = SHELVES[r];
@@ -40,17 +40,12 @@ export function renderBuddyShelves({ counts, highlightId = null, revealNew = fal
           "shelf-slot",
           MIRRORED.has(b.id) ? "mirrored" : "",
           highlight ? "highlight" : "",
-          highlight && revealNew ? "reveal-new" : "",
         ].join(" ");
-        // A newly earned buddy starts as its silhouette, which then gives way to the real one.
-        const art =
-          highlight && revealNew
-            ? buddyImg(b, { locked: true, className: "slot-silhouette" }) + buddyImg(b, { className: "slot-real" })
-            : buddyImg(b, { locked: !unlocked });
+        const art = buddyImg(b, { locked: !unlocked });
         return `
           <div class="${classes}" style="left:${x}%; --foot-gap:${buddyFootGap(b)}">
             ${art}
-            ${count > 1 ? `<span class="shelf-count" aria-label="earned ${count} times">x${count}</span>` : ""}
+            ${count > 1 ? `<span class="shelf-count"><span aria-hidden="true">x${count}</span><span class="visually-hidden">earned ${count} times</span></span>` : ""}
           </div>`;
       })
       .join("");
@@ -60,10 +55,7 @@ export function renderBuddyShelves({ counts, highlightId = null, revealNew = fal
         const unlocked = (counts[b.id] || 0) > 0;
         const x = left + slotW * (i + 0.5);
         return `
-          <div class="shelf-plate ${unlocked ? "" : "locked"}" style="left:${x}%; top:${shelf.plate}%">
-            <span class="plate-num">#${b.tier}</span>
-            <span class="plate-name">${unlocked ? b.name : "???"}</span>
-          </div>`;
+          <div class="shelf-plate ${unlocked ? "" : "locked"}" style="left:${x}%; top:${shelf.plate}%">${unlocked ? `<span class="plate-name">${b.name}</span>` : ""}</div>`;
       })
       .join("");
 

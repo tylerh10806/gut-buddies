@@ -1,507 +1,581 @@
+/* Gut Buddies, direction B "Lunchbox sticker book" (Tyler, Dec 20, 2026).
+   Tokens: one block, copied from the UI studio's standards (content/gut-buddies/standards/:
+   type, spacing, color, motion, buttons). Screens use only these. */
+@font-face { font-family: "Fredoka"; font-weight: 300 700; font-display: swap; src: url("../assets/fonts/Fredoka.woff2") format("woff2"); }
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-display: swap; src: url("../assets/fonts/Nunito.woff2") format("woff2"); }
+
 :root {
-  --bg1: #6ee7f5;
-  --bg2: #a7f28d;
-  --panel: #ffffff;
-  --ink: #2c2c3a;
-  --accent: #ff7ab8;
-  --accent2: #ffd166;
-  --good: #4caf50;
-  --radius: 20px;
-  font-family: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+  /* color.md */
+  --cream: #FFF6E8; --dot: #F3E3C8; --ink: #3B2A1E; --muted: #7A5C44;
+  --tomato: #C8402B; --tomato-lip: #8E2A1B; --leaf: #3FA34D; --leaf-dark: #2E7D3A;
+  --sunny: #FFC83D; --sunny-lip: #C9931C; --sky: #8FD3F0;
+  --wood: #C98B54; --wood-light: #E0AE78; --wood-dark: #8E5A2E;
+  --brass: linear-gradient(#F5DC95, #E6C470); --brass-edge: #B0863E; --brass-ink: #4A3414;
+  --off: #E9DCC8; --off-ink: #6E5640; --off-lip: #D2C0A6; /* disabled, 5.1:1 */
+  --glow: 255, 184, 64; /* the kid's tummy glow and the reveal's spotlight */
+  --dim: rgba(59, 42, 30, .62);
+  --paper: radial-gradient(circle, var(--dot) 2.5px, transparent 3px) 0 0 / 44px 44px,
+           radial-gradient(circle, var(--dot) 2.5px, transparent 3px) 22px 22px / 44px 44px, var(--cream);
+  --cloth: repeating-linear-gradient(0deg, rgba(200, 64, 43, .13) 0 22px, transparent 22px 44px),
+           repeating-linear-gradient(90deg, rgba(200, 64, 43, .13) 0 22px, transparent 22px 44px), var(--cream);
+  --wood-grain: repeating-linear-gradient(90deg, rgba(142, 90, 46, .18) 0 3px, transparent 3px 19px),
+                linear-gradient(var(--wood-light), var(--wood));
+
+  /* type.md */
+  --head: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --text: "Nunito", system-ui, sans-serif;
+  --fs-1: 18px; --fs-2: 22px; --fs-3: 28px; --fs-4: 40px; --fs-5: 56px;
+
+  /* spacing.md */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --r-box: 22px; --r-sec: 14px; --r-plate: 10px; --r-pill: 999px;
+  --btn-h: 76px; --lip: 6px; --icon: 28px;
+  --slot-size: 32px; --sticker: 40px; --fact-lines: 3; --fact-h: calc(var(--fact-lines) * 20px + 2 * var(--s-2) + 6px); /* room for the longest facts: their lines, padding and border */ --eat-scale: 1.2;
+  --pad: var(--s-3); --pad-b: var(--s-5); /* page padding, bottom apart (buttons.md rule 6): --s-2 landscape phone, --s-6 desktop */
+  --buddy: 200px; /* the reveal buddy: 180 at 360, 160 landscape phone, 300 desktop */
+
+  /* motion.md (springs from tools/spring.py, each at its own duration) */
+  --dur-instant: 100ms; --dur-quick: 160ms; --dur-move: 260ms; --dur-page: 400ms;
+  --dur-reward: 1200ms; --dur-idle: 3200ms; --idle-max: 5000ms;
+  --ease-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-in: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-inout: cubic-bezier(0.2, 0, 0, 1);
+  /* tools/spring.py 500 26: 10.6% overshoot, about 478ms */
+  --spring-pop: linear(0, 0.126, 0.389, 0.664, 0.883, 1.023, 1.091, 1.106, 1.089, 1.061, 1.032,
+    1.01, 0.996, 0.99, 0.989, 0.991, 0.994, 0.997, 0.999, 1); --spring-pop-dur: 478ms;
+  /* tools/spring.py 420 20: 16.7% overshoot, about 621ms */
+  --spring-wobble: linear(0, 0.176, 0.53, 0.863, 1.08, 1.167, 1.159, 1.105, 1.043, 0.997, 0.974,
+    0.971, 0.978, 0.989, 0.998, 1.003, 1.005, 1.004, 1.003, 1); --spring-wobble-dur: 621ms;
+
+  /* Old names, still read by screens not yet rebuilt; each goes when its screen is redone. */
+
+  font-family: var(--text);
 }
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root { --spring-pop: var(--ease-out); --spring-wobble: var(--ease-out); }
+}
+
 
 * { box-sizing: border-box; }
 
+/* ---- Page: cream paper with the shelf wall's dots (color.md rule 2) ---- */
 body {
   margin: 0;
-  min-height: 100vh;
-  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  min-height: 100dvh;
+  background: var(--paper);
   color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-#app {
-  width: 100%;
-  max-width: 960px;
-}
-
-h1, h2, h3 { margin: 0 0 8px; }
-
-.card {
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: 0 10px 0 rgba(0,0,0,0.1), 0 10px 30px rgba(0,0,0,0.15);
-}
-
-.btn {
-  font-family: inherit;
-  font-size: 1.15rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 999px;
-  padding: 14px 32px;
-  cursor: pointer;
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 6px 0 #c94f8f;
-  transition: transform 0.1s ease;
-}
-.btn:hover:not(:disabled) { transform: translateY(-2px); }
-.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #c94f8f; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: 0 6px 0 #999; }
-.btn.secondary { background: var(--accent2); box-shadow: 0 6px 0 #c99b2e; color: #4a3a00; }
-
-.title-screen { text-align: center; padding: 40px 24px; }
-
-.admin-link {
-  display: inline-block;
-  margin-top: 20px;
-  font-size: 0.8rem;
-  color: #999;
-  text-decoration: underline;
-}
-.admin-link:hover { color: #666; }
-.title-screen h1 { font-size: 2.6rem; color: #c94f8f; text-shadow: 2px 2px 0 #fff; }
-.title-emoji { font-size: 4rem; }
-
-.game-layout {
-  display: flex;
-  gap: 16px;
-  align-items: stretch;
-}
-#content-panel { flex: 1; min-width: 0; display: flex; }
-#content-panel > .card { flex: 1; }
-.tray-card {
-  flex: 0 0 150px;
-  padding: 20px 14px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-}
-.tray-card h3 { font-size: 0.85rem; margin-bottom: 14px; color: #888; }
-.pick-tray {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  justify-content: space-evenly;
-  gap: 10px;
-}
-.tray-slot {
-  width: 100px;
-  height: 100px;
-  margin: 0 auto;
-  border-radius: 16px;
-  background: #f4f6ff;
-  border: 3px dashed #dfe4ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tray-slot.filled { border-style: solid; border-color: var(--good); background: #eafff0; }
-.tray-slot svg, .tray-slot .food-art { width: 78%; height: 78%; }
-
-@media (max-width: 640px) {
-  .game-layout { flex-direction: column; }
-  .tray-card { flex: none; width: 100%; }
-  .pick-tray { flex-direction: row; justify-content: center; flex-wrap: wrap; }
-  .tray-slot { width: 56px; height: 56px; }
-}
-
-.hud {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  font-weight: 700;
-}
-.page-dots { display: flex; gap: 8px; }
-.page-dots span {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: #ddd; display: inline-block;
-}
-.page-dots span.active { background: var(--accent); }
-.page-dots span.done { background: var(--good); }
-
-.food-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin: 16px 0;
-}
-@media (max-width: 640px) {
-  .food-grid { grid-template-columns: repeat(4, 1fr); }
-}
-
-.food-square {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: 14px;
-  background: #f4f6ff;
-  border: 3px solid #dfe4ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 4px;
-}
-.food-square:hover { border-color: var(--accent); transform: scale(1.05); }
-.food-square.selected {
-  border-color: var(--good);
-  background: #eafff0;
-  box-shadow: 0 0 0 3px rgba(76,175,80,0.3);
-}
-.food-square svg, .food-square .food-art { width: 85%; height: 85%; }
-
-/* Food art: photo stickers have their white die-cut border baked in;
-   parent uploads get a matching white frame. */
-.food-photo { display: block; object-fit: contain; }
-.food-upload { display: inline-flex; align-items: center; justify-content: center; }
-.food-upload img {
-  max-width: 100%;
-  max-height: 100%;
-  box-sizing: border-box;
-  border: 3px solid #fff;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(44, 44, 58, 0.25);
-}
-
-.tooltip {
-  position: fixed;
-  max-width: 220px;
-  background: #2c2c3a;
-  color: white;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 0.9rem;
+  font-size: var(--fs-1);
+  font-weight: 600;
   line-height: 1.3;
-  pointer-events: none;
-  z-index: 50;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  align-items: safe center; /* centred, but never cut off at the top when taller than the screen */
+  padding: var(--pad) var(--pad) calc(var(--pad-b) + env(safe-area-inset-bottom));
 }
-.tooltip strong { color: var(--accent2); }
+strong { font-weight: 700; }
+#app { width: 100%; max-width: 1200px; }
+h1, h2, h3 { margin: 0; font-family: var(--head); line-height: 1.2; }
+p { margin: 0; }
+.card { background: none; border-radius: 0; padding: 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.pick-status {
-  text-align: center;
+/* ---- Buttons (buttons.md): real <button>s, an icon before the word, 76px, a 6px lip ---- */
+.btn {
+  font-family: var(--head);
+  font-size: var(--fs-2);
   font-weight: 700;
-  margin: 12px 0;
-  color: #555;
-}
-
-.actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
-
-.onboarding { text-align: center; }
-.onboard-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-.onboard-head h2 { color: #c94f8f; }
-/* Upcoming-step dots were #ddd on a white card — effectively invisible. Scoped
-   to .onboarding so the in-game page dots keep their existing look. */
-.onboarding .page-dots span { background: #e6e6f0; box-shadow: inset 0 0 0 2px #b9b9cf; }
-.onboarding .page-dots span.active { background: var(--accent); box-shadow: none; }
-.onboarding .page-dots span.done { background: var(--good); box-shadow: none; }
-/* Keeps step height stable so the card doesn't jump between steps. */
-.onboard-body { min-height: 320px; display: flex; flex-direction: column; justify-content: center; }
-.onboard-lead { margin: 0 auto 16px; max-width: 46ch; font-size: 1.05rem; }
-.onboard-hint { font-weight: 700; color: #888; margin: 12px 0 0; min-height: 1.2em; }
-
-/* A 4-square demo grid, narrower than the real 5-across game grid. */
-.onboard-grid {
-  grid-template-columns: repeat(4, 1fr);
-  max-width: 400px;
-  margin: 0 auto;
-}
-@media (max-width: 640px) {
-  .onboard-grid { grid-template-columns: repeat(4, 1fr); max-width: 300px; }
-}
-
-/* Inline stand-in for the hover tooltip — works on touch, where hover doesn't. */
-.onboard-fact {
-  margin: 16px auto 0;
-  max-width: 380px;
-  min-height: 64px;
-  background: #2c2c3a;
-  color: white;
-  padding: 14px 18px;
-  border-radius: 12px;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  display: flex;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  height: var(--btn-h);
+  padding: 0 var(--s-6);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-/* The flex container needs exactly one child; loose text nodes next to the
-   <strong> would each become separate flex items and sit side by side. */
-.onboard-fact-text { display: block; text-align: left; width: 100%; }
-.onboard-fact strong {
-  display: block;
-  color: var(--accent2);
-  font-size: 1.05rem;
-  margin-bottom: 2px;
-}
-
-.onboard-eater { display: flex; justify-content: center; }
-
-.onboard-buddies {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.onboard-buddy { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.onboard-buddy .buddy-img { width: 90px; height: 90px; }
-.onboard-buddy .buddy-label { font-size: 0.8rem; font-weight: 700; }
-
-.onboard-skip {
-  display: inline-block;
-  margin-top: 18px;
-  background: none;
+  gap: var(--s-2);
   border: none;
-  font-family: inherit;
-  font-size: 0.8rem;
-  color: #999;
-  text-decoration: underline;
+  border-radius: var(--r-pill);
   cursor: pointer;
+  background: var(--tomato);
+  color: #fff;
+  box-shadow: 0 var(--lip) 0 var(--tomato-lip);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.onboard-skip:hover { color: #666; }
+.btn svg { width: var(--icon); height: var(--icon); flex: none; }
+.btn.secondary { background: var(--brass); color: var(--brass-ink); box-shadow: 0 var(--lip) 0 var(--brass-edge); }
+.btn:disabled { cursor: not-allowed; background: var(--off); color: var(--off-ink); box-shadow: 0 var(--lip) 0 var(--off-lip); }
+.btn[hidden] { display: none; }
+.btn.keep-place[hidden] { display: inline-flex; visibility: hidden; } /* not ready yet: unseen, unreachable, its place kept (ui/kit.js showWhenReady) */
+.btn:active:not(:disabled) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--tomato-lip); }
+.btn.secondary:active:not(:disabled) { box-shadow: 0 0 0 var(--brass-edge); }
+/* Onboarding's skip: a full kid target that reads as a link, not a third button. */
+.skip-link { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--btn-h); padding: 0 var(--s-4); border: 0; background: none; cursor: pointer;
+  font-family: var(--head); font-size: var(--fs-1); font-weight: 600; color: var(--muted); text-decoration: underline; border-radius: var(--r-pill); }
+.skip-link svg { width: var(--icon); height: var(--icon); flex: none; }
+.skip-link:focus-visible, .btn:focus-visible, .food-square:focus-visible, .parent-link:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--s-3) var(--s-4); }
 
-.mouth-scene {
-  text-align: center;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
+/* ---- The brass plate (type.md rule 5): headings, name plates, shelf plates ---- */
+.plate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  font-family: var(--head);
+  font-size: var(--fs-2);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--brass-ink);
+  background: var(--brass);
+  border: 2px solid var(--brass-edge);
+  border-radius: var(--r-plate);
+  box-shadow: 0 2px 0 rgba(60, 35, 10, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
+  white-space: nowrap;
 }
-/* The eater (src/screens/mouthScreen.js, art in src/art/kidEater.js). Every
-   layer is the 200x240 box; the sprite has 11 cells, 200px apart. */
-.eater-stage { position: relative; margin: 0 auto 16px; max-width: 100%; }
+.plate.name { font-size: var(--fs-3); }
+/* Food art (art/foodShapes.js): a photo sticker, a parent's uploaded picture (its own size, up to
+   200px, so the frame must hold it) or a drawn shape. --art is the size asked for; a slot,
+   a square, the fact strip and the admin row each set their own. */
+.food-art { display: block; }
+.food-upload { display: grid; place-items: center; width: var(--art); height: var(--art); }
+.food-upload img { display: block; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; border: 3px solid #fff; border-radius: var(--r-plate); background: #fff; }
+
+.lede { font-size: var(--fs-1); font-weight: 700; color: var(--muted); max-width: 24em; text-align: center; }
+
+/* ---- Title ---- */
+.title-screen { display: flex; flex-direction: column; align-items: center; gap: var(--s-5); text-align: center; }
+.title-plate { font-size: var(--fs-4); }
+.title-buddies { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: var(--s-1); padding: 0 var(--s-4); }
+.title-buddies .buddy-img { width: 104px; height: 104px; position: relative; z-index: 1; margin-bottom: calc(var(--foot-gap) * -104px); }
+.title-buddies .buddy-img.big { width: 136px; height: 136px; margin-bottom: calc(var(--foot-gap) * -136px); }
+.title-buddies::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--s-5)); height: var(--s-5); border-radius: var(--r-plate);
+  background: var(--wood-grain); box-shadow: inset 0 calc(-1 * var(--s-2)) 0 var(--wood-dark), 0 6px 10px rgba(59, 42, 30, .3); }
+.title-screen .lede { margin-top: var(--s-5); }
+.title-screen .actions { flex-direction: column; }
+.title-screen .actions .btn { min-width: 260px; }
+.parent-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); font-size: 16px; color: var(--muted); text-decoration: underline; border-radius: var(--r-sec); }
+
+/* ---- The round shell: the lunchbox and the page's plate (pick pages only) ---- */
+.game-layout { display: flex; flex-direction: column; gap: var(--s-4); }
+#content-panel { min-width: 0; display: flex; justify-content: center; }
+.tray-card { display: flex; align-items: center; justify-content: center; gap: var(--s-5); }
+.hud { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+.pick-dots { display: inline-flex; gap: var(--s-2); }
+.pick-dots i { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--brass-ink); background: #fff; }
+.pick-dots i.on { border-color: var(--leaf-dark); background: var(--leaf-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+
+/* The lunchbox: sunny box with a handle, 3 rows x 2 compartments, the current row white with a leaf ring */
+.lunchbox { position: relative; flex: none; display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-2); margin-top: var(--s-4);
+  background: linear-gradient(#FFD45E, var(--sunny)); border-radius: var(--r-box); box-shadow: inset 0 calc(-1 * var(--lip)) 0 var(--sunny-lip), 0 6px 12px rgba(59, 42, 30, .2); }
+.lunchbox::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--s-5)); width: 56px; height: var(--s-5); transform: translateX(-50%);
+  border: var(--lip) solid var(--sunny-lip); border-bottom: 0; border-radius: var(--r-sec) var(--r-sec) 0 0; }
+.box-row { display: flex; gap: var(--s-1); padding: var(--s-1); border-radius: var(--r-plate); background: rgba(201, 147, 28, .35); }
+.box-row.now { background: #fff; box-shadow: 0 0 0 3px var(--leaf); }
+.tray-slot { width: var(--slot-size); height: var(--slot-size); display: grid; place-items: center; border-radius: var(--r-plate); background: var(--cream); box-shadow: inset 0 2px 5px rgba(59, 42, 30, .25); }
+.box-row.now .tray-slot:not(.filled) { background: #fff; box-shadow: inset 0 0 0 2px rgba(63, 163, 77, .6); }
+.tray-slot .food-art { width: 94%; height: 94%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(59, 42, 30, .35)); }
+.tray-slot svg.food-art { overflow: visible; }
+
+/* ---- Pick: stickers loose on a picnic cloth (food-sticker.md) ---- */
+.pick-card { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
+.food-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: var(--s-2);
+  background: var(--cloth); border-radius: var(--r-box); box-shadow: 0 4px 0 rgba(59, 42, 30, .12), inset 0 0 0 3px rgba(255, 255, 255, .6); }
+.food-square { position: relative; aspect-ratio: 1 / .94; /* 83px tall at 390, 75 at 360: Next stays on screen */ min-width: 75px; min-height: 75px; display: grid; place-items: center; padding: var(--s-1); margin: 0;
+  background: none; border: 0; border-radius: var(--r-sec); cursor: pointer; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
+  transform: rotate(calc((var(--i, 0) * 37 % 9 - 4) * 1deg)); }
+.food-square .food-art { width: 94%; height: 94%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(59, 42, 30, .3)); pointer-events: none; }
+.food-square.selected .food-art { opacity: .28; filter: grayscale(1); }
+.food-square.selected::before { content: ""; position: absolute; inset: 10%; border-radius: 50%; border: 3px dashed var(--leaf-dark); }
+.food-square.selected::after { content: ""; position: absolute; top: var(--s-1); right: var(--s-1); width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
+  background: var(--leaf-dark) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.fly-ghost { position: fixed; z-index: 60; pointer-events: none; object-fit: contain; margin: 0; }
+
+/* The fact strip: reserved height, the food's sticker, its name and its fact */
+.pick-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
+.fact-strip { width: 0; min-width: 100%; /* its text never sizes the page */ min-height: var(--fact-h); display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); text-align: left;
+  background: #fff; border: 3px solid var(--wood); border-radius: var(--r-sec); box-shadow: 0 3px 0 rgba(59, 42, 30, .15); }
+.fact-strip .food-art { width: var(--sticker); height: var(--sticker); flex: none; object-fit: contain; }
+.fact-strip p { font-size: 16px; line-height: 20px; }
+.fact-strip strong { line-height: 0; /* its font never stretches a line */ font-family: var(--head); font-weight: 700; color: var(--tomato); }
+.fact-strip .fact-hint { color: var(--muted); font-weight: 700; }
+
+/* ---- A kind dead end (too few foods) ---- */
+.note-screen { display: flex; flex-direction: column; align-items: center; gap: var(--s-5); text-align: center; }
+
+/* ---- Page turn between screens (motion.md rule 2; ui/kit.js) ---- */
+.page-turn { display: none; }
+.page-turn .btn { animation: none !important; } /* the page that leaves: its buttons don't arrive again */
+@media (prefers-reduced-motion: no-preference) {
+  .page-turn { display: block; position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--paper); transform-origin: 0 100%;
+    box-shadow: 12px 0 30px rgba(59, 42, 30, .35); animation: page-turn var(--dur-page) var(--ease-in) both; }
+}
+@keyframes page-turn { to { transform: translateX(-104%) rotate(-7deg); } }
+.page-fade { animation: fade-in var(--dur-quick) var(--ease-out) both; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ---- Onboarding: the same cloth, stickers and fact strip as the game ---- */
+.onboarding { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); text-align: center; }
+.onboard-head { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
+.step-dots { display: inline-flex; gap: var(--s-2); }
+.step-dots i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--brass-edge); background: #fff; }
+.step-dots i.done { background: var(--leaf-dark); border-color: var(--leaf-dark); }
+.step-dots i.now { background: var(--sunny); border-color: var(--brass-ink); }
+.onboard-body { width: 100%; max-width: 480px; min-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); }
+.onboard-grid { max-width: 360px; }
+.onboard-hint { min-height: 1.3em; font-weight: 700; color: var(--muted); }
+.onboard-eater { position: relative; display: flex; justify-content: center; }
+.onboard-buddies { display: flex; justify-content: center; align-items: flex-end; gap: var(--s-4); flex-wrap: wrap; }
+.onboard-buddy { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); }
+.onboard-buddy .buddy-img { width: 96px; height: 96px; }
+.onboard-buddy .buddy-label { font-family: var(--head); font-size: var(--fs-1); font-weight: 700; }
+
+@media (max-width: 480px) { .onboarding .actions { gap: var(--s-2); } } /* Back and Let's play! on one line */
+
+/* ---- Eating: the kid at the table, the six foods on it (plan 0.2) ---- */
+[data-screen="mouth"] #app { max-width: 900px; }
+.mouth-scene { display: grid; grid-template-areas: "h" "l" "s" "a"; justify-items: center; gap: var(--s-3); }
+.mouth-scene .plate { grid-area: h; }
+.mouth-scene .lede { grid-area: l; }
+.eater-wrap { grid-area: s; position: relative; width: calc(300px * var(--eat-scale)); height: calc(272px * var(--eat-scale)); }
+.eater-wrap .eater-stage { position: absolute; left: 0; top: 0; margin: 0; transform: scale(var(--eat-scale)); transform-origin: 0 0; cursor: pointer; }
+.mouth-scene .actions { grid-area: a; margin-top: var(--s-2); }
+#chew-btn:disabled { pointer-events: none; }
+.mouth-scene .plate:focus { outline: none; } /* holds the focus until Skip comes, not a control */
+/* Skip takes the place of the heading and its line (they have done their job once he eats):
+   away from "Yum yum!", the kid, the foods and the table at every size, and nothing moves. */
+.eat-skip { grid-area: h-start / h-start / l-end / h-end; align-self: center; position: relative; z-index: 1; }
+.mouth-scene .plate, .mouth-scene .lede { transition: opacity var(--dur-quick) var(--ease-out); }
+.mouth-scene.skippable .plate, .mouth-scene.skippable .lede { opacity: 0; }
+.mouth-scene.skippable .eat-skip { animation: show var(--dur-quick) var(--ease-out); }
+/* The eater (src/screens/mouthScreen.js, art in src/art/kidEater.js). Every layer is the
+   200x240 box; the sprite has 11 cells, 200px apart. */
+.eater-stage { position: relative; }
 .eater-box { position: absolute; width: 200px; height: 240px; }
 .eater-box > * { position: absolute; left: 0; top: 0; width: 200px; height: 240px; }
-.eater-body {
-  background: url("../assets/eater/kid.webp") 0 0 / 2200px 240px no-repeat;
-  transform-origin: 50% 100%;
-}
-.eater-box.idle .eater-body.cur { animation: eater-breathe 3.2s ease-in-out infinite; }
-@keyframes eater-breathe {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.02); }
-}
+.eater-body { background: url("../assets/eater/kid.webp") 0 0 / 2200px 240px no-repeat; transform-origin: 50% 100%; }
 .eater-body.prev { display: none; pointer-events: none; }
-.eater-hands {
-  display: none;
-  background: url("../assets/eater/kid.webp") -1400px 0 / 2200px 240px no-repeat;
-}
-.eater-mouthclip, .eater-glow {
-  -webkit-mask: url("../assets/eater/kid.webp") 0 0 / 2200px 240px no-repeat;
-  mask: url("../assets/eater/kid.webp") 0 0 / 2200px 240px no-repeat;
-}
+.eater-hands { display: none; background: url("../assets/eater/kid.webp") -1400px 0 / 2200px 240px no-repeat; }
+.eater-mouthclip, .eater-glow { -webkit-mask: url("../assets/eater/kid.webp") 0 0 / 2200px 240px no-repeat; mask: url("../assets/eater/kid.webp") 0 0 / 2200px 240px no-repeat; }
 .eater-mouthclip { -webkit-mask-position: -1600px 0; mask-position: -1600px 0; }
 .eater-glow { opacity: 0; -webkit-mask-position: -2000px 0; mask-position: -2000px 0; }
 .eater-fly, .eater-mouthclip { overflow: visible; }
 .eater-food { position: absolute; left: 0; top: 0; width: 96px; height: 96px; visibility: hidden; }
 .eater-food > * { width: 96px; height: 96px; }
-.eater-trail i {
-  position: absolute;
-  width: 4.4px;
-  height: 4.4px;
-  margin: -2.2px 0 0 -2.2px;
-  border-radius: 50%;
-  background: rgba(255, 209, 102, 0.9);
-  opacity: 0;
-}
-.eater-sparkles span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  line-height: 1;
-  color: #fff;
-  -webkit-text-stroke: 1px #f5aa1e;
-  opacity: 0;
-}
+.eater-trail i { position: absolute; width: 4.4px; height: 4.4px; margin: -2.2px 0 0 -2.2px; border-radius: 50%; background: rgba(255, 209, 102, .9); opacity: 0; }
+.eater-sparkles span { position: absolute; transform: translate(-50%, -50%); line-height: 1; color: #fff; -webkit-text-stroke: 1px #f5aa1e; opacity: 0; }
+/* The table (plan 0.2): its top at box y 212, the stage's full width; wood top 10px, front 40px.
+   Above his legs, under the foods and his front fingers. */
+.eater-box > .eater-table { left: -50px; top: 212px; width: 300px; height: 50px; border-radius: var(--r-plate);
+  background: linear-gradient(var(--wood-light), var(--wood-light)) 0 0 / 100% 10px no-repeat, var(--wood-grain);
+  box-shadow: inset 0 calc(-1 * var(--s-2)) 0 var(--wood-dark), 0 4px 8px rgba(59, 42, 30, .3); }
 .eater-still { width: 200px; height: 240px; position: relative; }
 .eater-still .eater-body { position: absolute; inset: 0; }
-@media (max-width: 340px) {
-  .eater-stage { transform: scale(0.85); transform-origin: top center; margin-bottom: -40px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* the screen's one idle: the kid's breathing, stopped by the tap and at --idle-max (mouthScreen.js) */
+  .eater-box.idle .eater-body.cur { animation: eater-breathe var(--dur-idle) var(--ease-inout) infinite; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .eater-box.idle .eater-body.cur { animation: none; }
-}
+@keyframes eater-breathe { 50% { transform: scaleY(1.02); } }
 
+/* ---- Reveal (plan 0.3, v3 approved by Tyler with the stage nearer the centre) ----
+   The page turns onto a dimmed stage; a spotlight comes on over the empty plinth; the buddy's
+   silhouette peeks up from the bottom edge, ducks, jumps up onto the plinth and, in the light,
+   becomes the colour buddy with a gold flare and the chime. Then the name, the lights, the
+   shelves and buttons. Every time is a calc() of motion tokens. Nothing in the reveal starts
+   at the kid's tummy. The layout is final from frame 0: the plinth never moves. */
 .reveal-screen {
-  text-align: center;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
+  --name-fs: var(--fs-3);
+  --plinth-h: calc(var(--name-fs) * 1.2 + 2 * var(--s-2) + 4px + var(--s-4) + var(--s-3)); /* top face, plate, front edge */
+  --group-h: calc(var(--buddy) * .85 - var(--s-2) + var(--plinth-h)); /* the buddy standing on the plinth, about */
+  --stage-y: 40dvh; /* where the buddy and plinth are centred (Tyler: nearer the centre) */
+  --t-build: var(--dur-page);                                                                 /* 400: light on */
+  --t-peek: calc(var(--t-build) + var(--dur-move) + var(--dur-quick));                       /* 820 */
+  --t-jump: calc(var(--t-peek) + var(--dur-quick) + var(--dur-instant) + var(--dur-quick));  /* 1240 */
+  --t-burst: calc(var(--t-jump) + var(--dur-page));                                          /* 1640: landing, chime */
+  --t-named: calc(var(--t-burst) + var(--spring-wobble-dur));                                /* 2261 */
+  --t-settled: calc(var(--t-named) + var(--dur-page));                                       /* 2661, done 3061 */
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-3); text-align: center;
+  min-height: calc(100dvh - var(--pad) - var(--pad-b) - env(safe-area-inset-bottom));
+  overflow: clip; overflow-clip-margin: var(--pad); /* the buddy waiting below the edge adds no scroll */
 }
-.buddy-name {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: var(--accent);
-  line-height: 1.1;
-  animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.buddy-tier-label { color: #8a7d6e; font-weight: 700; margin-bottom: 4px; }
-.new-badge {
-  display: inline-block;
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 800;
-  border-radius: 999px;
-  padding: 1px 8px;
-  margin-right: 4px;
-  vertical-align: 1px;
-}
-@keyframes pop {
-  0% { transform: scale(0); opacity: 0; }
-  70% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); }
-}
+.reveal-screen.repeat { --t-jump: calc(var(--t-build) + var(--dur-move) + var(--dur-quick)); } /* no peek, no beat */
+/* The heading on top, the stage at the bottom of a block sized so the stage's centre sits at
+   --stage-y: pure CSS from fixed sizes, so it is placed before the light and never reflows. */
+.reveal-main { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--s-5);
+  min-height: calc(var(--stage-y) + var(--group-h) / 2 - var(--pad)); }
+.reveal-main .plate.heading { position: relative; z-index: 45; }
+.reveal-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+.reveal-hop { position: relative; z-index: 45; width: var(--buddy); height: var(--buddy);
+  margin-bottom: calc(-1 * (var(--foot-gap) * var(--buddy) + var(--s-2))); } /* feet on the plinth's top face */
+.reveal-peek, .reveal-squash { position: absolute; inset: 0; }
+.reveal-squash { transform-origin: 50% 88%; }
+.reveal-squash img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.reveal-squash.mirrored img { transform: scaleX(-1); }
+.reveal-sil { opacity: 0; }
+.reveal-plinth { position: relative; z-index: 1; width: calc(var(--buddy) * 1.2); height: var(--plinth-h); display: flex; justify-content: center; align-items: flex-start;
+  padding-top: var(--s-4); border-radius: var(--r-plate); background: linear-gradient(var(--wood-light), var(--wood-light)) 0 0 / 100% var(--s-4) no-repeat, var(--wood-grain);
+  box-shadow: inset 0 calc(-1 * var(--s-3)) 0 var(--wood-dark), 0 6px 10px rgba(59, 42, 30, .3); }
+.reveal-plinth .plate.name { font-size: var(--name-fs); white-space: nowrap; }
+.reveal-flare { position: absolute; z-index: 44; left: 50%; bottom: calc(var(--plinth-h) - var(--s-2)); width: calc(var(--buddy) * 1.3); aspect-ratio: 1;
+  margin: 0 0 calc(var(--buddy) * -.65) calc(var(--buddy) * -.65); border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, transparent 52%, rgba(var(--glow), .9) 64%, rgba(var(--glow), 0) 78%); }
+.new-tag { position: absolute; top: var(--fig-top, 0px); left: calc(var(--fig-right, 75%) - var(--s-2)); /* at the figure's shoulder: measured, revealScreen.js */ transform: rotate(10deg); white-space: nowrap; font-family: var(--head); font-weight: 700;
+  font-size: var(--fs-1); color: #fff; background: var(--tomato); border: 3px solid #fff; border-radius: var(--r-pill); padding: var(--s-1) var(--s-3);
+  box-shadow: 0 3px 6px rgba(59, 42, 30, .3); }
+.reveal-side { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); width: 100%; }
+.reveal-sub { font-weight: 700; color: var(--muted); }
+/* Shelves as wide as the height left under the stage allows (2 rows, about .63 of the width
+   tall), never wider than 560px: Play again stays on screen on a phone. */
+.reveal-side .buddy-shelves { width: min(560px, 100%, calc((100dvh - var(--stage-y) - var(--group-h) / 2 - var(--pad-b) - env(safe-area-inset-bottom)
+  - 1.3 * var(--fs-1) - 4 * var(--s-3) - var(--s-4) - 2 * var(--btn-h) - var(--lip)) / .63)); }
+.reveal-side .actions { flex-direction: column; }
+.reveal-side .actions .btn { min-width: 240px; }
+/* The light: fixed layers at the plinth (--cx, --cy: its top centre, set by revealScreen.js from
+   the final layout). The dim has a hole there and a matching disc fills the hole until the light
+   comes on, so the stage is evenly dark before it. Placeholder light (CSS), as mocked. */
+.reveal-dim, .reveal-hole, .reveal-beam, .reveal-pool { display: none; position: fixed; pointer-events: none; }
+.reveal-pool { z-index: 42; left: var(--cx); top: var(--cy); width: calc(var(--buddy) * 1.7); height: calc(var(--buddy) * 1.3);
+  margin: calc(var(--buddy) * -.95) 0 0 calc(var(--buddy) * -.85); border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--glow), .55), rgba(var(--glow), 0)); }
+.reveal-dim { inset: 0; z-index: 40; background: radial-gradient(ellipse calc(var(--buddy) * .8) calc(var(--buddy) * .85) at var(--cx) calc(var(--cy) - var(--buddy) * .35), rgba(59, 42, 30, 0) 55%, var(--dim) 100%); }
+.reveal-hole { inset: 0; z-index: 40; background: radial-gradient(ellipse calc(var(--buddy) * .8) calc(var(--buddy) * .85) at var(--cx) calc(var(--cy) - var(--buddy) * .35),
+  var(--dim) 55%, rgba(59, 42, 30, .55) 66%, rgba(59, 42, 30, .45) 77.5%, rgba(59, 42, 30, .29) 89%, rgba(59, 42, 30, 0) 100%); }
+.reveal-beam { z-index: 42; top: 0; left: var(--cx); height: var(--cy); width: calc(var(--buddy) * 1.5); margin-left: calc(var(--buddy) * -.75);
+  clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(var(--glow), 0), rgba(var(--glow), .45) 30% 70%, rgba(var(--glow), 0)); }
+.reveal-screen.placed .reveal-pool, .reveal-screen.placed .reveal-dim, .reveal-screen.placed .reveal-hole, .reveal-screen.placed .reveal-beam { display: block; }
 
-/* ---- Collection shelves (collection + reveal screens) ---- */
-/* The wall the shelves hang on: warm cream with a staggered dot pattern. */
-.card.shelf-wall {
-  background-color: #fdf6ea;
-  background-image:
-    radial-gradient(circle, #f1e3cb 2.5px, transparent 3px),
-    radial-gradient(circle, #f1e3cb 2.5px, transparent 3px);
-  background-size: 44px 44px;
-  background-position: 0 0, 22px 22px;
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-dim { animation: show var(--dur-page) var(--ease-out) both, hide var(--dur-page) var(--ease-out) var(--t-settled) forwards; }
+  .reveal-hole { animation: show var(--dur-page) var(--ease-out) both, hide var(--dur-move) var(--ease-out) var(--t-build) forwards; }
+  .reveal-beam { animation: show var(--dur-move) var(--ease-out) var(--t-build) both, hide var(--dur-page) var(--ease-out) var(--t-settled) forwards; }
+  .reveal-pool { animation: light-on var(--dur-move) var(--ease-out) var(--t-build) both, brighten var(--dur-page) var(--ease-out) var(--t-burst) both; }
+  .reveal-hop { animation: jump var(--dur-page) var(--t-jump) both; }
+  .reveal-peek { animation: peek calc(var(--dur-quick) + var(--dur-instant)) var(--t-peek) both; }
+  .reveal-squash { animation: squash var(--spring-wobble-dur) var(--spring-wobble) var(--t-burst) forwards; } /* not backwards: no squash before the landing */
+  .reveal-sil { opacity: 1; animation: hide var(--dur-instant) var(--ease-out) var(--t-burst) forwards; }
+  .reveal-buddy { animation: show var(--dur-instant) var(--ease-out) var(--t-burst) both; }
+  .reveal-flare { animation: flare var(--dur-page) var(--ease-out) var(--t-burst) forwards; }
+  .reveal-plinth .plate.name, .new-tag { animation: pop var(--spring-pop-dur) var(--spring-pop) var(--t-named) both, show var(--dur-quick) var(--ease-out) var(--t-named) both; }
+  .reveal-side > :not(.actions) { animation: rise var(--dur-page) var(--ease-out) var(--t-settled) both; }
+  .reveal-side .actions .btn:not([hidden]) { animation: rise var(--dur-page) var(--ease-out); } /* when they work (revealScreen.js) */
+  .reveal-side .shelf-slot.highlight { animation: pop-scale var(--spring-pop-dur) var(--spring-pop) var(--t-settled) both; } /* scale, not transform: the slot's own translate stays */
+  .reveal-screen.repeat .reveal-peek { animation: none; }
+  .reveal-screen.done *, .reveal-screen.done { animation-delay: 0s !important; animation-duration: 0s !important; } /* a tap skips to settled */
+  .reveal-screen.done .actions .btn { animation-duration: var(--dur-page) !important; } /* they still come after it */
 }
-.collection-screen { text-align: center; }
-.shelf-subtitle { margin: 0; color: #8a7d6e; font-weight: 700; }
+/* Reduced motion: no turn, peek or jump; the silhouette already stands in the dim; the light
+   fades on, the silhouette fades to colour, then the name, the lights, the shelves: fades only. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-screen {
+    --t-build: 0ms;
+    --t-burst: calc(var(--dur-move) + var(--dur-quick));  /* 420 */
+    --t-named: calc(var(--t-burst) + var(--dur-quick));   /* 580 */
+    --t-settled: calc(var(--t-named) + var(--dur-quick)); /* 740, done 900 */
+  }
+  .reveal-dim { animation: hide var(--dur-quick) var(--ease-out) var(--t-settled) forwards; }
+  .reveal-hole { animation: hide var(--dur-quick) var(--ease-out) forwards; }
+  .reveal-pool { animation: show var(--dur-quick) var(--ease-out) both; }
+  .reveal-beam { animation: show var(--dur-quick) var(--ease-out) both, hide var(--dur-quick) var(--ease-out) var(--t-settled) forwards; }
+  .reveal-sil { opacity: 1; animation: hide var(--dur-quick) var(--ease-out) var(--t-burst) forwards; }
+  .reveal-buddy { animation: show var(--dur-quick) var(--ease-out) var(--t-burst) both; }
+  .reveal-plinth .plate.name, .new-tag { animation: show var(--dur-quick) var(--ease-out) var(--t-named) both; }
+  .reveal-side > :not(.actions) { animation: show var(--dur-quick) var(--ease-out) var(--t-settled) both; }
+  .reveal-side .actions .btn:not([hidden]) { animation: show var(--dur-quick) var(--ease-out); }
+  .reveal-screen.done *, .reveal-screen.done { animation-delay: 0s !important; animation-duration: 0s !important; }
+}
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hide { to { opacity: 0; } }
+@keyframes light-on { from { opacity: 0; transform: scale(.9); } to { opacity: .8; } }
+@keyframes brighten { 40% { opacity: 1; transform: scale(1.12); } }
+/* the jump: from below the bottom edge (--below) to an apex 40px over standing at 65% of the
+   time (ease-out, stretched 1.06 tall), then down onto the plinth (ease-in) */
+@keyframes jump {
+  0% { transform: translateY(var(--below, 100dvh)); animation-timing-function: var(--ease-out); }
+  65% { transform: translateY(-40px) scaleY(1.06); animation-timing-function: var(--ease-in); }
+  100% { transform: none; }
+}
+/* the peek while the buddy waits below the edge: up by --peek (measured per buddy from its
+   silhouette so the top third of the figure shows) in --dur-quick (61.5% of quick + instant),
+   back in --dur-instant */
+@keyframes peek {
+  0% { transform: none; animation-timing-function: var(--ease-out); }
+  61.5% { transform: translateY(var(--peek, -45%)); animation-timing-function: var(--ease-in); }
+  100% { transform: none; }
+}
+@keyframes squash { from { transform: scale(1.12, .82); } }
+@keyframes flare { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes pop { from { transform: scale(.4); } }
+@keyframes pop-scale { from { scale: .4; } }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--s-4)); } }
 
-.buddy-shelves {
-  container-type: inline-size;
-  margin: 4px 0 0;
-}
-/* Room above each shelf for the buddies standing on it: a buddy is 21.3% of
-   the row wide and square, and ~85% of it rises above the stand line. */
-.shelf-row { padding-top: 14%; }
+/* ---- Collection shelves (collection and reveal; buddyShelves.js) ---- */
+.shelf-row { container-type: inline-size; }
+.shelf-row::before { content: ""; display: block; aspect-ratio: 100 / 14; } /* room for the buddies: the shelf art's geometry, not a gap */
 .shelf-wood { position: relative; }
 .shelf-img { display: block; width: 100%; height: auto; user-select: none; }
-/* Zero-height line at the depth on the shelf's top surface where feet land. */
-.shelf-items { position: absolute; left: 0; right: 0; height: 0; }
-
-.shelf-slot {
-  position: absolute;
-  bottom: 0;
-  width: 21.3%;
-  aspect-ratio: 1;
-  /* Centre on the slot and sink by the empty space under the feet. */
-  transform: translate(-50%, calc(var(--foot-gap) * 100%));
-}
-.shelf-slot .buddy-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-}
+.shelf-items { position: absolute; left: 0; right: 0; height: 0; } /* the line on the top surface where feet land */
+.shelf-slot { position: absolute; bottom: 0; width: 21.3%; aspect-ratio: 1; transform: translate(-50%, calc(var(--foot-gap) * 100%)); }
+.shelf-slot .buddy-img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 .shelf-slot.mirrored .buddy-img { transform: scaleX(-1); }
-
-.shelf-count {
-  position: absolute;
-  top: 12%;
-  right: 8%;
-  background: var(--accent2);
-  color: #4a3a00;
-  font-size: clamp(10px, 1.6cqw, 14px);
-  font-weight: 800;
-  border-radius: 999px;
-  padding: 0 0.5em;
-  box-shadow: 0 2px 0 #c99b2e;
+.shelf-slot.highlight::before { content: ""; position: absolute; inset: 5% 0 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--glow), .55), rgba(var(--glow), 0)); }
+.shelf-count { position: absolute; top: -14%; right: -10%; /* above the shoulder, off the face and horns */ font-family: var(--head); font-size: var(--fs-1); font-weight: 700; line-height: 1.2; padding: 0 var(--s-2);
+  color: var(--brass-ink); background: var(--sunny); border-radius: var(--r-pill); box-shadow: 0 2px 0 var(--sunny-lip); }
+/* Shelf plates (type.md rule 7): a blank brass plate under 800px, the name kept as visually
+   hidden text; the name at --fs-1 on shelves 800px or wider. No tier number. */
+.shelf-plate { position: absolute; transform: translate(-50%, -50%); width: 12%; max-width: 18%; height: var(--s-4); padding: 0;
+  border: 2px solid var(--brass-edge); border-radius: var(--r-plate); background: var(--brass); color: var(--brass-ink);
+  box-shadow: 0 2px 0 rgba(60, 35, 10, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
+  font-family: var(--head); font-size: var(--fs-1); font-weight: 700; line-height: 1.2; text-align: center; }
+.shelf-plate .plate-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container (min-width: 500px) { .shelf-count { top: 8%; right: 4%; } } /* big buddies: beside the head */
+.sub-count { display: none; }
+@container (min-width: 800px) {
+  .shelf-plate { width: auto; height: auto; padding: var(--s-1) var(--s-2); }
+  .shelf-plate.locked { width: 12%; height: var(--s-4); padding: 0; }
+  .shelf-plate .plate-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
 }
 
-.shelf-plate {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  max-width: 18%;
-  padding: 0.1em 0.6em;
-  border-radius: 0.4em;
-  background: linear-gradient(#f5dc95, #e6c470);
-  border: 1px solid #b0863e;
-  box-shadow: 0 1px 2px rgba(60, 35, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  color: #4a3414;
-  font-size: clamp(9px, 1.45cqw, 14px);
-  font-weight: 800;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.shelf-plate .plate-num { margin-right: 0.3em; }
-.shelf-plate.locked {
-  background: linear-gradient(#8f6a44, #7c5a38);
-  border-color: #644628;
-  color: #e1cdaf;
-}
-/* Narrow screens: drop the number so names fit. */
-@container (max-width: 520px) {
-  .shelf-plate .plate-num { display: none; }
-  .shelf-plate {
-    padding: 0.1em 0.35em;
-    max-width: 19%;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.05;
-  }
-}
-/* Phones: give the shelves the card's full width. */
-@media (max-width: 480px) {
-  .card.shelf-wall { padding: 18px 6px; }
+/* ---- My Gut Buddies ---- */
+.collection-screen { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); text-align: center; }
+.collection-screen .buddy-shelves { width: min(100%, 900px); }
+.collection-count { font-family: var(--head); font-size: var(--fs-2); font-weight: 700; color: var(--muted); }
+.collection-count.all { font-size: var(--fs-5); color: var(--tomato); line-height: 1.2; }
+
+/* ---- Motion for pick pages (motion.md rule 2) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-instant) var(--ease-out); }
+  .food-square { transition: transform var(--dur-instant) var(--ease-out); }
+  .food-square:active { transform: rotate(calc((var(--i, 0) * 37 % 9 - 4) * 1deg)) scale(.94); }
+  .fact-strip > * { animation: fade-in var(--dur-quick) var(--ease-out); }
 }
 
-/* The buddy you just made: a warm glow behind it on the shelf. */
-.shelf-slot.highlight::before {
-  content: "";
-  position: absolute;
-  inset: 5% 0 10%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 224, 120, 0.75), rgba(255, 224, 120, 0));
-  animation: glow-in 0.6s ease-out both;
+/* ---- Sizes ---- */
+/* Upright phones and tablets: the fact and Next stay at the bottom of the screen when the
+   cloth is taller than it (short phones, a parent's long fact); the foods scroll under them. */
+@media (orientation: portrait), (max-width: 599px) {
+  .pick-foot { position: sticky; z-index: 5; bottom: calc(var(--pad-b) + env(safe-area-inset-bottom)); background: var(--cream); border-radius: var(--r-sec);
+    box-shadow: 0 0 0 var(--s-2) var(--cream), 0 var(--s-5) 0 var(--s-2) var(--cream); }
 }
-.shelf-slot.highlight .buddy-img { animation: hop 0.9s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.shelf-slot.highlight.mirrored .buddy-img { animation-name: hop-mirrored; }
-/* First time: the silhouette fades as the real buddy pops in over it. */
-.shelf-slot.reveal-new .slot-silhouette { animation: fade-out 0.5s 0.5s ease-in forwards; }
-.shelf-slot.reveal-new .slot-real { animation: pop-in 0.7s 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 50% 85%; }
-.shelf-slot.reveal-new.mirrored .slot-real { animation-name: pop-in-mirrored; }
-
-@keyframes glow-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes pop-in {
-  0% { transform: scale(0.2); opacity: 0; }
-  60% { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+/* Upright phone with the browser's bars showing (390 x 664 on an iPhone): the lunchbox lies
+   down under its plate, and the foods go 5 across where 75px squares fit. */
+@media (max-width: 599px) and (max-height: 779px), (min-width: 384px) and (max-width: 599px) and (max-height: 829px) {
+  :root { --pad: var(--s-2); }
+  .game-layout, .pick-card, .pick-foot { gap: var(--s-2); }
+  .tray-card { flex-direction: column-reverse; gap: var(--s-2); }
+  .hud { flex-direction: row; align-items: center; }
+  .lunchbox { flex-direction: row; margin-top: 0; }
+  .lunchbox::before { display: none; }
 }
-@keyframes pop-in-mirrored {
-  0% { transform: scaleX(-1) scale(0.2); opacity: 0; }
-  60% { transform: scaleX(-1) scale(1.12); opacity: 1; }
-  100% { transform: scaleX(-1) scale(1); opacity: 1; }
+@media (min-width: 384px) and (max-width: 599px) and (max-height: 829px) {
+  [data-screen="pick"] body { padding-inline: 0; }
+  .pick-card .food-grid { grid-template-columns: repeat(5, 1fr); padding: var(--s-1); border-radius: 0; }
+  .food-square { aspect-ratio: 1; }
+  .pick-foot { padding-inline: var(--s-3); box-shadow: none; }
 }
-@keyframes hop {
-  0%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-12%); }
-  70% { transform: translateY(0) scale(1.05, 0.95); }
+/* The reveal there: no room for readable shelves over the buttons, so they come after them. */
+@media (max-width: 599px) and (max-height: 799px) {
+  .reveal-side .actions { order: -1; }
+  .reveal-side .reveal-sub { order: -2; }
+  .reveal-side .buddy-shelves { width: 100%; }
 }
-@keyframes hop-mirrored {
-  0%, 100% { transform: scaleX(-1) translateY(0); }
-  40% { transform: scaleX(-1) translateY(-12%); }
-  70% { transform: scaleX(-1) translateY(0) scale(1.05, 0.95); }
+/* Taller phones: small shelves over the buttons. The x2 badge would cover the buddy there, so the
+   line under the plinth says it. */
+@media (max-width: 599px) and (min-height: 800px) {
+  .sub-count { display: inline; }
+  .reveal-side .shelf-count { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .shelf-slot .buddy-img, .shelf-slot.highlight::before, .buddy-name { animation: none !important; }
-  .shelf-slot.reveal-new .slot-silhouette { display: none; }
+/* Tablet upright: the foods 5 across. */
+@media (min-width: 600px) and (orientation: portrait) {
+  :root { --slot-size: 44px; --eat-scale: 1.6; --buddy: 260px; --sticker: 48px; }
+  .pick-card { width: auto; margin: 0; }
+  .pick-card .food-grid { grid-template-columns: repeat(5, minmax(75px, 136px)); width: auto; }
+  .food-square { aspect-ratio: 1; }
+}
+@media (max-width: 370px) {
+  :root { --eat-scale: 1.1; --buddy: 180px; --sticker: 32px; --slot-size: 28px; --fact-lines: 4; }
+  .game-layout, .pick-card, .pick-foot { gap: var(--s-2); }
+  .title-buddies .buddy-img { width: 84px; height: 84px; margin-bottom: calc(var(--foot-gap) * -84px); }
+  .title-buddies .buddy-img.big { width: 112px; height: 112px; margin-bottom: calc(var(--foot-gap) * -112px); }
+  .onboarding .actions { flex-wrap: wrap-reverse; } /* Let's play! above Back when they don't fit side by side */
+}
+/* Landscape phone: the lunchbox and plate left, the cloth in the middle, fact and Next right;
+   the kid left of his heading and button; the reveal's stage left of its shelves. Fits 390 tall. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --pad: var(--s-2); --pad-b: var(--s-2); --sticker: 32px; --fact-lines: 5; --eat-scale: 1; --slot-size: 30px; --buddy: 160px; }
+  .game-layout { flex-direction: row; align-items: center; }
+  .tray-card { flex: none; flex-direction: column; gap: var(--s-3); }
+  #content-panel { flex: 1; }
+  .hud { align-items: center; }
+  .pick-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-4); align-items: center; }
+  .pick-card .food-grid { grid-template-columns: repeat(5, 76px); width: auto; padding: var(--s-1); }
+  .food-square { aspect-ratio: 1; }
+  .pick-card .fact-strip { padding: var(--s-2); gap: var(--s-2); }
+  .mouth-scene { grid-template-areas: "s h" "s l" "s a"; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s-6); }
+  .mouth-scene .plate { align-self: end; }
+  .mouth-scene .actions { align-self: start; margin: 0; }
+  .title-screen { display: grid; grid-template-columns: auto auto; column-gap: var(--s-6); row-gap: var(--s-3); align-items: center; justify-content: center; }
+  .title-screen .title-plate { grid-column: 1; justify-self: center; }
+  .parent-link { justify-self: center; }
+  .title-buddies { grid-column: 1; }
+  .title-screen .lede { grid-column: 1; margin-top: var(--s-5); }
+  .title-screen .actions { grid-column: 2; grid-row: 1 / 5; }
+  .title-buddies .buddy-img { width: 80px; height: 80px; margin-bottom: calc(var(--foot-gap) * -80px); }
+  .title-buddies .buddy-img.big { width: 104px; height: 104px; margin-bottom: calc(var(--foot-gap) * -104px); }
+  .reveal-side .buddy-shelves { width: 100%; max-width: 300px; }
+  .reveal-main { gap: var(--s-2); }
+  .collection-screen { flex-flow: row wrap; justify-content: center; gap: var(--s-3) var(--s-5); }
+  .collection-screen .buddy-shelves { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .collection-screen .actions { width: 100%; }
+  .onboarding { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-6); align-items: center; text-align: left; }
+  .onboard-head { align-items: flex-start; }
+  .onboard-body { grid-row: 1 / 4; grid-column: 2; min-height: 0; }
+  .onboarding .actions { justify-content: flex-start; }
+}
+/* Desktop and wide: a table. Wood edge to edge; each screen is a sheet of paper on it, the pick
+   page is the cloth itself with the lunchbox at its left. Max 1200px of content. */
+@media (min-width: 900px) and (min-height: 600px) {
+  :root { --pad: var(--s-6); --pad-b: var(--s-6); --slot-size: 64px; --eat-scale: 1.6; --buddy: 300px; --sticker: 48px; }
+  body { background: var(--wood-grain); }
+  .page-turn { background: var(--wood-grain); }
+  .plate.heading { font-size: var(--fs-4); }
+  .reveal-screen { --name-fs: var(--fs-4); --stage-y: 50dvh; }
+  .title-screen, .onboarding, .mouth-scene, .reveal-screen, .collection-screen, .note-screen { background: var(--paper); border-radius: var(--r-box); padding: var(--s-6); box-shadow: 0 12px 30px rgba(59, 42, 30, .35); }
+  .game-layout { flex-direction: row; align-items: center; justify-content: center; gap: var(--s-6); }
+  .tray-card { flex: none; flex-direction: column; }
+  .pick-card { width: auto; }
+  .hud { align-items: center; }
+  .lunchbox { gap: var(--s-2); padding: var(--s-3); }
+  .box-row { gap: var(--s-2); padding: var(--s-2); }
+  .pick-card { padding: var(--s-5); background: var(--cloth); border-radius: var(--r-box); box-shadow: 0 12px 30px rgba(59, 42, 30, .35); }
+  .pick-card .food-grid { background: none; box-shadow: none; grid-template-columns: repeat(5, clamp(76px, calc((100dvh - 2 * var(--pad) - 2 * var(--s-5) - 2 * var(--s-3) - var(--fact-h) - var(--btn-h) - var(--lip)) / 4), 120px)); width: auto; padding: 0; } /* smaller on a short laptop: Next stays on screen */
+  .food-square { aspect-ratio: 1; }
+  .fact-strip p { font-size: var(--fs-1); line-height: 1.3; }
+  .mouth-scene { grid-template-areas: "s h" "s l" "s a"; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s-7); padding: var(--s-5) var(--s-7); }
+  .mouth-scene .plate { align-self: end; }
+  .mouth-scene .actions { align-self: start; }
+  .reveal-side .buddy-shelves { width: 100%; }
+  .collection-screen { width: 100%; padding-block: var(--s-5); gap: var(--s-3); }
+  .collection-screen .buddy-shelves { width: min(100%, 820px); } /* names from 800px (type.md rule 7), and it fits 900 tall */
+  .onboard-body { max-width: 640px; }
+}
+/* Landscape phone and desktop: the stage in the middle of the screen (Tyler: nearer the centre)
+   with its heading over it and its number under it, the shelves on its left, the buttons on its
+   right. All placed from frame 0. */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (min-height: 600px) {
+  .reveal-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "shelves main act" "shelves sub act";
+    align-content: center; justify-items: center; align-items: center; column-gap: var(--s-6); row-gap: var(--s-2); }
+  .reveal-side { display: contents; }
+  .reveal-main { grid-area: main; min-height: 0; }
+  .reveal-side .buddy-shelves { grid-area: shelves; }
+  .reveal-side .reveal-sub { grid-area: sub; }
+  .reveal-side .actions { grid-area: act; }
+  .reveal-side .actions .btn { min-width: 0; width: 100%; }
+}
+/* Before it settles, a tap on the side is a skip. */
+.reveal-screen:not(.settled) .reveal-side { pointer-events: none; }
+/* The smallest phones (320 wide): everything still fits across. */
+@media (max-width: 340px) {
+  :root { --eat-scale: .95; }
+  [data-screen="pick"] body { padding-inline: 0; }
+  .pick-card .food-grid { padding: var(--s-1); }
 }

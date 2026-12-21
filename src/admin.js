@@ -8,6 +8,11 @@ import {
   generateFoodId,
   MIN_RECOMMENDED_FOODS,
 } from "./data/foodStore.js";
+import { CONFIG } from "./state/game.js";
+
+// One round needs this many different foods (3 pages x 2 picks); with fewer the game can't
+// start (main.js), so the admin says so before and after.
+const NEEDED_FOODS = CONFIG.PAGES * CONFIG.PICKS_PER_PAGE;
 
 const app = document.getElementById("admin-app");
 
@@ -61,25 +66,27 @@ function formHTML(food) {
         <input id="f-value" type="range" min="1" max="10" value="${food ? food.value : 5}" />
       </div>
       <div class="admin-field">
-        <label for="f-fact">Tooltip fact (shown when hovering the food)</label>
-        <textarea id="f-fact" rows="2" placeholder="One fun nutrition fact...">${food ? escapeHTML(food.fact) : ""}</textarea>
+        <label for="f-fact">Fun fact (shown when a child taps the food)</label>
+        <textarea id="f-fact" aria-describedby="fact-hint" rows="2" placeholder="One fun nutrition fact...">${food ? escapeHTML(food.fact) : ""}</textarea>
+        <p class="art-hint" id="fact-hint">Short works best: up to about 100 letters.</p>
       </div>
       <div class="admin-field">
-        <label>Artwork</label>
-        <div class="art-tabs">
-          <button type="button" class="art-tab ${!isImage ? "active" : ""}" data-tab="shape">Built-in cartoon shape</button>
-          <button type="button" class="art-tab ${isImage ? "active" : ""}" data-tab="image">Upload my own picture</button>
+        <span class="admin-label" id="art-label">Artwork</span>
+        <div class="art-tabs" role="group" aria-labelledby="art-label">
+          <button type="button" class="art-tab ${!isImage ? "active" : ""}" aria-pressed="${!isImage}" data-tab="shape">Built-in cartoon shape</button>
+          <button type="button" class="art-tab ${isImage ? "active" : ""}" aria-pressed="${isImage}" data-tab="image">Upload my own picture</button>
         </div>
         <div id="art-shape-panel" class="art-panel" ${isImage ? "hidden" : ""}>
-          <select id="f-shape">${shapeOptionsHTML(art.shape)}</select>
-          <input id="f-color" type="color" value="${art.type === "shape" ? art.color : "#e0523f"}" />
+          <select id="f-shape" aria-label="Cartoon shape">${shapeOptionsHTML(art.shape)}</select>
+          <input id="f-color" type="color" aria-label="Shape color" value="${art.type === "shape" ? art.color : "#e0523f"}" />
         </div>
         <div id="art-image-panel" class="art-panel" ${isImage ? "" : "hidden"}>
-          <input id="f-image" type="file" accept="image/*" />
-          <p class="art-hint">Picture is automatically resized to fit a square.</p>
+          <input id="f-image" type="file" accept="image/*" aria-label="Choose a picture" aria-describedby="art-hint" />
+          <p class="art-hint" id="art-hint">Picture is automatically resized to fit a square.</p>
         </div>
         <div class="art-preview" id="art-preview"></div>
       </div>
+      <p class="admin-error" id="form-error" role="alert"></p>
       <div class="actions">
         <button class="btn" id="save-btn">Save</button>
         <button class="btn secondary" id="cancel-btn">Cancel</button>
@@ -119,8 +126,10 @@ function updateArtPreview() {
 function bindFormEvents(food) {
   document.querySelectorAll(".art-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".art-tab").forEach((t) => t.classList.remove("active"));
-      tab.classList.add("active");
+      document.querySelectorAll(".art-tab").forEach((t) => {
+        t.classList.toggle("active", t === tab);
+        t.setAttribute("aria-pressed", String(t === tab));
+      });
       const isImage = tab.dataset.tab === "image";
       document.getElementById("art-shape-panel").hidden = isImage;
       document.getElementById("art-image-panel").hidden = !isImage;
@@ -136,6 +145,7 @@ function bindFormEvents(food) {
   document.getElementById("f-shape").addEventListener("change", updateArtPreview);
   document.getElementById("f-color").addEventListener("input", updateArtPreview);
 
+  let imageError = ""; // what we said about the last bad picture: goes once a good one is in
   document.getElementById("f-image").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -143,10 +153,19 @@ function bindFormEvents(food) {
       const dataUrl = await resizeImageFile(file);
       pendingArt = { type: "image", src: dataUrl };
       updateArtPreview();
+      if (imageError && document.getElementById("form-error").textContent === imageError) complain("");
     } catch (err) {
-      alert(err.message);
+      imageError = err.message;
+      complain(imageError, "f-image");
     }
   });
+
+  // Said next to the buttons, with the focus on the field, not in a browser alert.
+  const complain = (message, fieldId) => {
+    document.getElementById("form-error").textContent = message;
+    const field = fieldId && document.getElementById(fieldId);
+    if (field) field.focus();
+  };
 
   document.getElementById("cancel-btn").addEventListener("click", () => {
     editingId = null;
@@ -161,11 +180,11 @@ function bindFormEvents(food) {
     const art = currentFormArt();
 
     if (!name) {
-      alert("Please give the food a name.");
+      complain("Please give the food a name.", "f-name");
       return;
     }
     if (!fact) {
-      alert("Please add a tooltip fact.");
+      complain("Please add a fun fact.", "f-fact");
       return;
     }
 
@@ -193,8 +212,8 @@ function foodRowHTML(food) {
       </div>
       <div class="admin-row-value" title="Nutrition value">${food.value}/10</div>
       <div class="admin-row-actions">
-        <button class="btn small" data-edit="${food.id}">Edit</button>
-        <button class="btn small danger" data-delete="${food.id}">Delete</button>
+        <button class="btn small" data-edit="${food.id}" aria-label="Edit ${escapeAttr(escapeHTML(food.name))}">Edit</button>
+        <button class="btn small danger" data-delete="${food.id}" aria-label="Delete ${escapeAttr(escapeHTML(food.name))}">Delete</button>
       </div>
     </div>
   `;
@@ -265,7 +284,8 @@ function render() {
   app.querySelectorAll("[data-delete]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const food = foods.find((f) => f.id === btn.dataset.delete);
-      if (confirm(`Delete "${food.name}"? This can't be undone.`)) {
+      const tooFew = foods.length - 1 < NEEDED_FOODS ? ` The game needs at least ${NEEDED_FOODS} foods, so kids can't play until you add more.` : "";
+      if (confirm(`Delete "${food.name}"? This can't be undone.${tooFew}`)) {
         deleteFood(btn.dataset.delete);
         render();
       }
@@ -275,14 +295,16 @@ function render() {
 
 function headerHTML(count) {
   const warning =
-    count < MIN_RECOMMENDED_FOODS
+    count < NEEDED_FOODS
+      ? `<p class="admin-warning">Kids can't play yet: the game needs at least ${NEEDED_FOODS} foods (you have ${count}). Add ${NEEDED_FOODS - count} more, or reset to the defaults.</p>`
+      : count < MIN_RECOMMENDED_FOODS
       ? `<p class="admin-warning">Heads up: the game works best with at least ${MIN_RECOMMENDED_FOODS} foods (you have ${count}). Pages may show fewer than 20 squares.</p>`
       : "";
   return `
     <div class="admin-header">
       <div>
         <h1>Food Admin</h1>
-        <p>Edit what kids can pick from, how healthy each food is, and its tooltip fact.</p>
+        <p>Edit what kids can pick from, how healthy each food is, and its fun fact.</p>
       </div>
       <a class="btn secondary" href="index.html">Back to Game</a>
     </div>
