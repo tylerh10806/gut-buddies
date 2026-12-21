@@ -19,6 +19,10 @@ const app = document.getElementById("admin-app");
 let editingId = null; // null = form closed, "new" = adding, else food.id being edited
 let pendingArt = null; // art object staged from the open form (before Save)
 
+// Said when the browser refuses a write (its storage is full or blocked). Nothing was changed.
+const SAVE_FAILED = "Could not save. This browser has no room left for pictures. Choose a smaller picture or delete a food you don't need, then try again.";
+const CHANGE_FAILED = "Could not make that change. This browser has no room left or blocks saving. Nothing was changed.";
+
 function resizeImageFile(file, maxDim = 200) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -106,8 +110,11 @@ function escapeAttr(str) {
 
 function currentFormArt() {
   const activeTab = document.querySelector(".art-tab.active")?.dataset.tab;
-  if (activeTab === "image" && pendingArt && pendingArt.type === "image") {
-    return pendingArt;
+  if (activeTab === "image") {
+    if (pendingArt && pendingArt.type === "image") return pendingArt;
+    // No new picture chosen: an edit keeps the food's stored one.
+    const kept = getFoods().find((f) => f.id === editingId)?.art;
+    if (kept && kept.type === "image") return kept;
   }
   const shape = document.getElementById("f-shape")?.value || "roundFruit";
   const color = document.getElementById("f-color")?.value || "#e0523f";
@@ -188,11 +195,17 @@ function bindFormEvents(food) {
       return;
     }
 
-    if (food) {
-      updateFood(food.id, { name, value, fact, art });
-    } else {
-      const id = generateFoodId(name);
-      addFood({ id, name, value, fact, art });
+    // One write, so a full browser leaves nothing half saved; the form stays as typed.
+    try {
+      if (food) {
+        updateFood(food.id, { name, value, fact, art });
+      } else {
+        const id = generateFoodId(name);
+        addFood({ id, name, value, fact, art });
+      }
+    } catch {
+      complain(SAVE_FAILED);
+      return;
     }
     editingId = null;
     pendingArt = null;
@@ -253,6 +266,7 @@ function render() {
           <button class="btn" id="add-btn">+ Add New Food</button>
           <button class="btn secondary" id="reset-btn">Reset to Defaults</button>
         </div>
+        <p class="admin-error" id="list-error" role="alert"></p>
         <div class="admin-list">
           ${foods.map(foodRowHTML).join("")}
         </div>
@@ -268,7 +282,11 @@ function render() {
 
   document.getElementById("reset-btn").addEventListener("click", () => {
     if (confirm("Reset all foods back to the original defaults? This deletes your edits and uploaded pictures.")) {
-      resetToDefaults();
+      try {
+        resetToDefaults();
+      } catch {
+        return showListError(CHANGE_FAILED);
+      }
       render();
     }
   });
@@ -286,11 +304,19 @@ function render() {
       const food = foods.find((f) => f.id === btn.dataset.delete);
       const tooFew = foods.length - 1 < NEEDED_FOODS ? ` The game needs at least ${NEEDED_FOODS} foods, so kids can't play until you add more.` : "";
       if (confirm(`Delete "${food.name}"? This can't be undone.${tooFew}`)) {
-        deleteFood(btn.dataset.delete);
+        try {
+          deleteFood(btn.dataset.delete);
+        } catch {
+          return showListError(CHANGE_FAILED);
+        }
         render();
       }
     });
   });
+}
+
+function showListError(message) {
+  document.getElementById("list-error").textContent = message;
 }
 
 function headerHTML(count) {
