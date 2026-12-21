@@ -66,9 +66,12 @@ export function turnPage(app) {
 // 2. Holds: a button that ends a step (Yum yum!, Skip, Play again, My buddies) comes after
 //    HOLD_MS. Until then Yum yum! looks unavailable and the others aren't shown (showWhenReady,
 //    which also waits for a run in their own place to stop). Once shown, every press counts.
+//    The reveal's two buttons ask for a limit (maxWait): tapping holds them back 4 s at most.
+//    Skip has none, because the meal ends by itself and Skip must never cut it short.
 // A key that repeats (held) never presses a button.
 export const HOLD_MS = { eat: 700, skip: 1500, reveal: 1000 };
 const RUN_MS = 1200; // a slow tapper (one a second) is still one run
+export const MAX_WAIT_MS = 4000; // the longest tapping may hold the reveal's buttons back
 const SPOT_PX = 24; // a finger's miss around a button
 
 const run = { start: -Infinity, last: -Infinity };
@@ -101,15 +104,16 @@ export const leftover = (step) => run.start < step && performance.now() - run.la
 
 // Shows buttons that are in the page but `hidden`, keeping their place (.keep-place), once
 // `delay` has passed and nobody is tapping where they will be. `shown` runs right after.
-export function showWhenReady(buttons, delay, shown) {
+export function showWhenReady(buttons, delay, shown, { maxWait = Infinity } = {}) {
   const at = performance.now() + delay;
+  const latest = performance.now() + maxWait;
   const check = () => {
     if (!buttons[0].isConnected) return;
     const spots = buttons.map((b) => b.getBoundingClientRect());
     const near = (p) =>
       p.x === undefined ||
       spots.some((r) => p.x > r.left - SPOT_PX && p.x < r.right + SPOT_PX && p.y > r.top - SPOT_PX && p.y < r.bottom + SPOT_PX);
-    const wait = Math.max(at, ...recent.filter(near).map((p) => p.t + RUN_MS)) - performance.now();
+    const wait = Math.min(latest, Math.max(at, ...recent.filter(near).map((p) => p.t + RUN_MS))) - performance.now();
     if (wait > 0) return setTimeout(check, Math.ceil(wait));
     buttons.forEach((b) => (b.hidden = false));
     shown();
