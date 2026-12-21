@@ -1,6 +1,6 @@
 /* The grown-ups' food list (admin.html): the game's colours, type and spacing (main.css tokens)
    on a plain page. Controls are 44px (standards/buttons.md rule 7). */
-.admin-body { display: block; padding: var(--s-5) var(--s-4) var(--s-6); background: var(--paper); }
+.admin-body { display: block; padding: calc(var(--s-5) + var(--safe-t)) calc(var(--s-4) + var(--safe-r)) calc(var(--s-6) + var(--safe-b)) calc(var(--s-4) + var(--safe-l)); background: var(--paper); }
 .admin-body { display: flex; justify-content: center; align-items: flex-start; }
 #admin-app { width: 100%; max-width: 720px; }
 .admin-wrap { display: flex; flex-direction: column; gap: var(--s-4); }
